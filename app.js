@@ -175,6 +175,91 @@
     ];
   }
 
+  /* ---------------- 뉴스 상세 브리핑 ---------------- */
+  const NEWS_MARKET = {
+    KR:    { label: '🇰🇷 국장',   key: 'kr' },
+    US:    { label: '🇺🇸 미장',   key: 'us' },
+    MACRO: { label: '🌐 매크로', key: 'macro' },
+  };
+
+  function defaultNews(t) {
+    const min = 60000;
+    return [
+      {
+        id: 'us-news-sample',
+        market: 'US',
+        author: '보리',
+        category: '반도체·AI',
+        title: 'AI 인프라 사이클 — 엔비디아·광통신(COHR·LITE)에서 무엇을 볼까',
+        lead: 'AI 데이터센터 투자가 GPU를 넘어 광모듈·전력·냉각으로 번지는 구간입니다. 엔비디아 실적과 광통신주를 같은 사이클로 묶어 보되, 확인할 지표와 시점을 나눠 봐야 합니다.',
+        body: [
+          '이번 사이클의 구도는 「가속기 → 네트워크 → 전력」으로 번지는 AI 인프라 투자입니다. 엔비디아가 파는 것은 GPU 한 장이 아니라 랙 단위 시스템이고, 랙이 늘어날수록 서버 안과 데이터센터 사이를 잇는 광트랜시버·광부품 수요도 같이 늘어납니다. 그래서 엔비디아 실적 발표는 광통신주에도 그대로 이벤트입니다.',
+          '최근 공개 IR에서 확인된 숫자\n· 엔비디아 2027회계연도 3분기(11-17): 매출 1,158억 달러(전년 대비 +103%), 데이터센터 1,076억 달러(+110%)로 전체의 약 93%. 4분기 가이던스는 1,300억 달러 ±3%이며 중국 데이터센터 매출은 제외. 총마진은 74.9%에서 4분기 71~72%로 낮아질 전망(공급 비용 반영).\n· 코히런트(COHR) 2027회계연도 1분기(11-04): 매출 23.7억 달러(전년 대비 +50%), 데이터센터 매출 +85%. 2분기 가이던스 25.5~27.5억 달러, 1.6T 램프업과 800G 성장이 동시에 진행 중이며 주문 가시성은 2028년까지 이어진다는 설명.\n※ 루멘텀(LITE) 2027회계연도 1분기(11-02): 매출 12.6억 달러, 비GAAP 총마진 53.2%, 2분기 가이던스 15.75~16.25억 달러. 광회선 스위치(OCS)와 광원 패키징 수주가 성장축.',
+          '셋을 같이 봐야 하는 이유\n광모듈은 지금 800G에서 1.6T로 세대가 넘어가는 구간입니다. 세대 전환기에는 ① 단가 상승 ② 수율 개선 속도 ③ 고객 인증 통과 여부가 마진을 가릅니다. COHR은 데이터센터·통신 비중이 매출의 82%까지 올라 AI 투자 민감도가 커졌고, LITE는 클라우드 트랜시버와 OCS가 성장축입니다. 두 회사 모두 「수주잔고는 좋은데 마진이 따라오는가」가 관전 포인트입니다.',
+          '함께 볼 매크로 변수\n· 금리 — 미 10년물은 11-25 기준 4.85%(FRED DGS10). 금리가 다시 올라서면 실적이 좋아도 밸류에이션부터 눌리는 구간이 옵니다.\n· 정책 — 미국 중간선거 이후 데이터센터 인허가·전력 규제 논의와 대중 수출통제 헤드라인이 수요 가정을 흔듭니다.\n· 원가 — 메모리 가격 상승이 엔비디아 4분기 총마진을 눌렀다는 점은 광통신·서버 부품 원가에도 같은 방향의 압력입니다.\n· 수급 — 11-23 엔비디아 CEO 복귀로 AI 투자심리가 크게 되살아났다가, 다음 날 미국 반도체지수가 7%대 급락하며 되돌림이 나왔습니다. 아직 변동성이 큰 상태입니다.',
+          '이번 주 실제 흐름\n11-23(현지) CEO 복귀 발표로 엔비디아가 30%대 급등했고, 11-24에는 필라델피아 반도체지수가 7%대 빠지며 상승분을 반납했습니다. 11-27 미국장은 추수감사절 휴장·조기 폐장이어서, 다음 주 월요일 미국장이 이 조정을 소화하는지가 첫 관문입니다.',
+          '정리하면 세 가지입니다. ① 엔비디아 4분기 가이던스 1,300억 달러 달성과 총마진 71~72% 방어, ② COHR·LITE의 1.6T 매출 비중과 마진 개선, ③ 10년물 금리와 규제 헤드라인. 셋이 같은 방향이면 광통신 랠리가 이어지고, 하나가 어긋나면 변동성 구간으로 되돌아갈 수 있습니다.\n(숫자는 각 사 IR·FRED 공시 기준, 시세·등락은 토스증권·TradingView에서 실시간 확인)',
+        ].join('\n\n'),
+        tickers: ['NVDA', 'COHR', 'LITE', 'AVGO', 'MU'],
+        sources: [
+          { label: '엔비디아 3Q FY27 실적', url: 'https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-Third-Quarter-Fiscal-2027/' },
+          { label: 'Coherent 1Q FY27', url: 'https://ir.coherent.com/news-releases/news-release-details/coherent-corp-reports-first-quarter-fiscal-2027-results' },
+          { label: 'Lumentum 1Q FY27', url: 'https://www.investor.lumentum.com/financial-news-releases/news-details/2026/Lumentum-Announces-First-Quarter-of-Fiscal-Year-2027-Financial-Results/default.aspx' },
+          { label: 'FRED 10년물', url: 'https://fred.stlouisfed.org/series/DGS10' },
+        ],
+        updatedAt: t - 95 * min,
+      },
+      {
+        id: 'kr-news-sample',
+        market: 'KR',
+        author: '뽀리',
+        category: '반도체·광통신',
+        title: '미장 빅테크·SOX 흐름이 국장으로 — 삼성전자(005930)·빛과전자(069540) 동조화 체크',
+        lead: '간밤 미국 반도체지수(SOX)와 빅테크 흐름이 다음 날 국장 반도체·광통신 수급의 출발점이 됩니다. 삼성전자는 지수·외국인 수급, 빛과전자는 광통신 테마 거래대금으로 나눠 봅니다.',
+        body: [
+          '국장 반도체는 간밤 미장 반도체지수(SOX)와 빅테크 흐름을 시가에 먼저 반영합니다. 다만 이번 주처럼 환율·외국인 선물·정책 헤드라인이 겹치면 지수와 개별 종목이 따로 움직입니다. 그래서 「미장 좋으니 국장도 좋다」로 단정하지 않고 세 갈래로 나눠 봅니다.',
+          '이번 주 국장 흐름\n· 11-24 — 엔비디아 CEO 복귀 소식으로 코스피가 6%대 오르며 5,000선을 회복.\n· 11-25 — 미국 반도체주 급락 여파로 삼성전자·SK하이닉스가 7% 안팎 하락, 개장 초 매도 사이드카 발동.\n· 11-27 — 코스피 +4.34% 4,915.68, 코스닥 +8.13% 708.99. 외국인이 순매수로 돌아서며 삼성전자 +4.55%, SK하이닉스 +5.41% 마감. 추수감사절로 미국장이 휴장인 가운데 나온 반등이었습니다.',
+          '삼성전자(005930) 체크포인트\n· 수급 — 11-24 외국인은 삼성전자를 순매수하고 SK하이닉스는 순매도로 갈렸고, 11-27에는 두 종목 모두 순매수 상위였습니다. 반도체 투톱에 대한 외국인 태도가 「차익실현」인지 「비중 확대」인지가 방향을 가릅니다.\n· 실적 — HBM4 고객 다변화(엔비디아 외 AMD·빅테크 자체칩)와 메모리 가격 흐름.\n· 이벤트 — 11-27 대규모 배당 지급, 내년 1월 CES 2027 휴머노이드 로봇 공개 예고.\n· 지수 — 시가총액 비중이 커서 코스피 방향과 함께 움직입니다. 지수가 급등락한 날은 종목 재료보다 프로그램·패시브 수급이 가격을 정합니다.',
+          '빛과전자(069540) 체크포인트\n· 10-27 공시·보도 — 미국 광통신 부품사 H사로부터 케이블TV망용 25Gbps 파장 가변 SFP 광트랜시버 초도 양산 발주를 받았습니다. 고객사명과 공급 규모는 비공개, 2027년부터 북미 케이블 시장 공급을 본격화할 계획.\n· 해석 — 「개발·샘플」에서 「양산」으로 넘어간 첫 물량이라는 점이 의미입니다. 다만 초도 물량이라 매출 기여는 후속 수주와 공급 실적으로 확인해야 합니다.\n· 변동성 — 코스닥 소형주라 거래대금이 얇습니다. 미장 광통신(COHR·LITE) 강세 다음 날 테마 수급이 붙는 패턴이 있지만, 공시 없는 급등은 되돌림도 빠릅니다. DART에서 수주·증자·최대주주 변경 공시를 원문으로 확인하세요.',
+          '하루 타임라인\n07:00 라운지 이슈 정리 → 08:45 장전(간밤 SOX·엔비디아·환율) → 09:30 장초반(거래대금·외국인 방향) → 14:40 마감 전(수급 잔차·시간외). 같은 종목이라도 타임마다 보는 값이 다릅니다.',
+          '다음 주 체크\n11-30 금융권 시장안정 긴급 점검회의(증안펀드 기대), 12-01 전후 엔비디아 CEO의 미 하원 위원회 면담, 12월 FOMC. 정책 이벤트가 몰린 주라 지수 변동성이 평소보다 클 수 있습니다.\n(시세·등락은 토스증권·네이버금융에서 실시간 확인)',
+        ].join('\n\n'),
+        tickers: ['005930', '069540', '000660', 'NVDA'],
+        sources: [
+          { label: '빛과전자 초도 양산 수주', url: 'https://www.mt.co.kr/stock/2026/10/27/2026102715402575501' },
+          { label: '연합뉴스 11-27 마감', url: 'https://www.yna.co.kr/view/AKR20261127120451008' },
+          { label: '삼성전자 IR', url: 'https://www.samsung.com/global/ir/' },
+          { label: 'DART 공시', url: 'https://dart.fss.or.kr/' },
+          { label: '네이버금융 빛과전자', url: 'https://finance.naver.com/item/main.naver?code=069540' },
+        ],
+        updatedAt: t - 17 * 60 * min,
+      },
+      {
+        id: 'macro-news-sample',
+        market: 'MACRO',
+        author: '보리',
+        category: '매크로·금리',
+        title: '금리·정책·수급이 한 주에 겹친다 — 10년물 4.85%와 11-30·12월 이벤트',
+        lead: '미 10년물이 4%대 후반에 머문 가운데 다음 주는 국내 시장안정 회의(11-30)와 미국 통화정책 일정이 겹칩니다. 지수보다 할인율·환율·수급 세 축으로 보는 게 안전합니다.',
+        body: [
+          '첫째 축은 금리입니다. 미 10년물은 11-25 기준 4.85%(FRED DGS10)로 4%대 후반에 머물고 있습니다. 성장주 밸류에이션은 할인율에 직접 걸려 있어서, 금리가 다시 위로 가면 실적이 좋아도 멀티플이 먼저 눌립니다. 12월 FOMC 전후로 금리 방향이 잡히면 반도체·광통신의 주가 반응도 그때 갈릴 가능성이 큽니다.',
+          '둘째 축은 환율입니다. 11-27 원/달러는 1,337.9원(전장 대비 4.8원 하락)이었습니다. 원화 강세는 외국인의 국장 수급에 우호적이지만 수출 기업의 원화 환산 실적에는 역풍입니다. 환율이 급하게 움직이는 날은 외국인 선물 수급이 먼저 흔들리고, 그다음에 현물이 따라옵니다.',
+          '셋째 축은 정책입니다. 미국은 중간선거 이후 AI 데이터센터 인허가·전력 규제 논의가 헤드라인으로 올라왔고, 대중 수출통제도 계속 변수입니다. 국내는 11-30 금융권 시장안정 긴급 점검회의와 증안펀드 가동 기대가 하방을 받치는 재료로 작용했습니다.',
+          'AI 신용 리스크도 함께 봐야 합니다. 네오클라우드 벤더 파이낸싱과 AI 관련 회사채 스프레드가 벌어지면, 실적과 무관하게 반도체·장비주가 먼저 팔립니다. 엔비디아가 고객 지원 약정의 발효 조건(자금 조달·검수)을 명문화한 것은 이런 신용 우려를 낮추는 방향의 조치로 읽힙니다.',
+          '이번 주가 보여준 것\n11-24 코스피 +6%대 → 11-25 반도체 7% 안팎 하락 → 11-27 코스피 +4.34%. 같은 재료에도 하루 만에 방향이 뒤집혔습니다. 이런 주에는 추격 매수보다 이벤트 전 포지션 점검이 낫습니다.',
+          '다음 주 캘린더\n· 11-30 국내 금융권 시장안정 회의\n· 12-01 전후 엔비디아 CEO 미 하원 위원회 면담\n· 12월 FOMC와 미국 고용지표\n각 이벤트 전후로 변동성이 커질 수 있으니, 지수 방향보다 보유 종목의 손절·비중 기준을 먼저 정해 두세요.\n(지표 값은 FRED·연합뉴스 기준, 실시간 시세는 토스증권에서 확인)',
+        ].join('\n\n'),
+        tickers: ['DGS10', 'USD/KRW', 'NVDA'],
+        sources: [
+          { label: 'FRED 10년물', url: 'https://fred.stlouisfed.org/series/DGS10' },
+          { label: '연준 FOMC 일정', url: 'https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm' },
+          { label: '연합뉴스 11-27 마감', url: 'https://www.yna.co.kr/view/AKR20261127078351008' },
+        ],
+        updatedAt: t - 4 * 60 * min,
+      },
+    ];
+  }
+
   /* ---------------- default data ---------------- */
   function defaultState() {
     const t = now();
@@ -321,6 +406,7 @@
         { id: 'msg-p1', from: 'popori', text: '저는 국장 수급과 새 공공기관 퀴즈·경품 찾아서 업무 보드에 올려둘게요!', at: t - 1800 },
       ],
       stocks: defaultStocks(t),
+      news: defaultNews(t),
       meta: { title: '피클 합동 비서실', updatedAt: t },
     };
   }
@@ -344,6 +430,7 @@
       if (!Array.isArray(s.parts) || !s.parts.length) s.parts = d.parts;
       if (!Array.isArray(s.routines) || !s.routines.length) s.routines = d.routines;
       if (!Array.isArray(s.stocks)) s.stocks = d.stocks;
+      if (!Array.isArray(s.news) || !s.news.length) s.news = d.news;
       for (const id of Object.keys(AGENTS)) if (!s.agents[id]) s.agents[id] = d.agents[id];
       return s;
     } catch { return null; }
@@ -407,6 +494,7 @@
       routines: toKeyed(state.routines),
       tasks: toKeyed(state.tasks),
       stocks: toKeyed(state.stocks || []),
+      news: toKeyed(state.news || []),
       messages: toKeyed(state.messages.slice(-MAX_MESSAGES)),
     });
   }
@@ -497,6 +585,9 @@
 
     const stocks = reconcileKeyed(state.stocks || [], remote.stocks);
     if (stocks.changed) { state.stocks = stocks.list; changed = true; }
+
+    const news = reconcileKeyed(state.news || [], remote.news);
+    if (news.changed) { state.news = news.list; changed = true; }
 
     const rt = remote.tasks;
     if (rt && typeof rt === 'object') {
@@ -983,7 +1074,58 @@
     });
   }
 
-  function renderAll() { renderScene(); renderRoutines(); renderChat(); renderBoard(); renderParts(); renderStocks(); }
+  /* ---------------- rendering: 뉴스 상세 ---------------- */
+  let newsFilter = 'all';
+
+  function newsCardHtml(n) {
+    const meta = NEWS_MARKET[n.market] || NEWS_MARKET.KR;
+    const who = n.author === '뽀리' || n.author === 'popori' ? 'popori' : 'bori';
+    const whoLabel = n.author || (who === 'popori' ? '뽀리' : '보리');
+    const tickers = (Array.isArray(n.tickers) ? n.tickers : []).filter(Boolean);
+    const sources = (Array.isArray(n.sources) ? n.sources : []).filter((s) => s && s.url);
+    return `<article class="news-card" data-market="${meta.key}">
+      <div class="nc-top">
+        <span class="nc-market" data-market="${meta.key}">${meta.label}</span>
+        <span class="nc-author ${who}">${escapeHtml(whoLabel)}</span>
+        ${n.category ? `<span class="nc-cat">${escapeHtml(n.category)}</span>` : ''}
+        <time class="nc-time">${escapeHtml(fmtStockTime(n.updatedAt))}</time>
+      </div>
+      <h4 class="nc-title">${escapeHtml(n.title || '뉴스 브리핑')}</h4>
+      ${n.lead ? `<p class="nc-lead">${escapeHtml(n.lead)}</p>` : ''}
+      ${n.body ? `<div class="nc-body">${escapeHtml(n.body)}</div>` : ''}
+      ${tickers.length ? `<div class="nc-tickers">${tickers.map((t) => `<span class="nc-ticker">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+      ${sources.length ? `<div class="nc-sources">${sources.map((s) => `<a class="nc-source" href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.label || '참고')} ↗</a>`).join('')}</div>` : ''}
+    </article>`;
+  }
+
+  function renderNews() {
+    const box = $('#newsList');
+    if (!box) return;
+    const all = Array.isArray(state.news) ? state.news : [];
+    const list = all
+      .filter((n) => newsFilter === 'all' || n.market === newsFilter)
+      .slice()
+      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    box.innerHTML = list.length
+      ? list.map(newsCardHtml).join('')
+      : '<div class="news-empty">아직 이 분류의 뉴스가 없어요.<br>다음 브리핑에서 채워집니다.</div>';
+    const cnt = $('#newsCount');
+    if (cnt) cnt.textContent = String(list.length);
+  }
+
+  function setupNews() {
+    const row = $('#newsFilter');
+    if (!row) return;
+    row.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-nfilter]');
+      if (!b) return;
+      newsFilter = b.dataset.nfilter;
+      $$('#newsFilter .fchip').forEach((c) => c.classList.toggle('is-active', c === b));
+      renderNews();
+    });
+  }
+
+  function renderAll() { renderScene(); renderRoutines(); renderChat(); renderBoard(); renderParts(); renderStocks(); renderNews(); }
 
   /* ---------------- interactions: chat ---------------- */
   function setupComposer() {
@@ -1345,11 +1487,12 @@
     if (tab === 'board') renderBoard();
     if (tab === 'parts') renderParts();
     if (tab === 'stocks') renderStocks();
+    if (tab === 'news') renderNews();
   }
   function setView(view) {
     document.body.dataset.view = view;
     $$('.nav-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.view === view));
-    if (view === 'chat' || view === 'board' || view === 'parts' || view === 'stocks') setTab(view);
+    if (view === 'chat' || view === 'board' || view === 'parts' || view === 'stocks' || view === 'news') setTab(view);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -1378,6 +1521,7 @@
     setupSettings();
     setupNav();
     setupStocks();
+    setupNews();
     tickClock();
     setInterval(tickClock, 20000);
 

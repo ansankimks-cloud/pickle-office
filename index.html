@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>피클 합동 비서실</title>
-<meta name="description" content="보리와 뽀리가 함께 일하는 합동 비서실 — 6개 파트 오피스, 국장·미장 브리핑, 실시간 채팅, 정기 루틴" />
+<meta name="description" content="보리와 뽀리가 함께 일하는 합동 비서실 — 6개 파트 오피스, 국장·미장 브리핑, 뉴스 상세 브리핑, 실시간 채팅, 정기 루틴" />
 <meta name="theme-color" content="#FBF3E7" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -15,7 +15,7 @@
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="icon.svg" />
-<link rel="stylesheet" href="style.css?v=14" />
+<link rel="stylesheet" href="style.css?v=15" />
 </head>
 <body data-view="office">
 
@@ -138,6 +138,10 @@
         <span class="tab-ico">📈</span>국장·미장
         <span class="tab-count" id="stockCount">0</span>
       </button>
+      <button class="tab" data-tab="news" role="tab" aria-selected="false" title="국장·미장·매크로 상세 뉴스 브리핑">
+        <span class="tab-ico">📰</span>뉴스
+        <span class="tab-count" id="newsCount">0</span>
+      </button>
     </div>
 
     <!-- 채팅 -->
@@ -238,13 +242,28 @@
       </div>
       <div class="stock-list" id="stockList"></div>
     </div>
+
+    <!-- 뉴스 상세 브리핑 -->
+    <div class="tab-panel" data-panel="news">
+      <div class="news-head">
+        <p class="muted">국장은 뽀리, 미장·매크로는 보리가 핵심 뉴스의 배경과 영향을 자세히 정리합니다. 수급·바로가기는 📈 국장·미장 탭에 있어요.</p>
+        <div class="news-filter" id="newsFilter" role="group" aria-label="뉴스 필터">
+          <button type="button" class="fchip is-active" data-nfilter="all">전체</button>
+          <button type="button" class="fchip" data-nfilter="KR">🇰🇷 국장 <span>뽀리</span></button>
+          <button type="button" class="fchip" data-nfilter="US">🇺🇸 미장 <span>보리</span></button>
+          <button type="button" class="fchip" data-nfilter="MACRO">🌐 매크로</button>
+        </div>
+      </div>
+      <div class="news-list" id="newsList"></div>
+    </div>
   </section>
 
 </main>
 
 <nav class="bottom-nav" aria-label="화면 이동">
   <button type="button" class="nav-btn is-active" data-view="office"><span>🏢</span>본부</button>
-  <button type="button" class="nav-btn" data-view="stocks"><span>📈</span>국장·미장</button>
+  <button type="button" class="nav-btn" data-view="stocks"><span>📈</span>증시</button>
+  <button type="button" class="nav-btn" data-view="news"><span>📰</span>뉴스</button>
   <button type="button" class="nav-btn" data-view="chat"><span>💬</span>채팅</button>
   <button type="button" class="nav-btn" data-view="board"><span>📋</span>업무</button>
   <button type="button" class="nav-btn" data-view="parts"><span>🗂️</span>파트</button>
@@ -318,6 +337,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>
