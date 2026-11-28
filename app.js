@@ -54,18 +54,22 @@
   /* 오피스 맵 배지 위치 (%) — 3D 씬 좌표에서 계산된 값 */
   /* 좁은 화면에서 쓸 짧은 이름 */
   const SHORT_NAME = {
-    returnmarket: '반품', trial: '체험', quiz: '퀴즈', schedule: '일정', research: '리서치',
+    usstock: '미장', krstock: '국장', trial: '체험', quiz: '퀴즈', schedule: '일정', research: '리서치',
   };
 
+  /* 파트 표시 순서 — DB 키 순서와 상관없이 항상 같은 순서로 보이게 */
+  const PART_ORDER = ['krstock', 'usstock', 'trial', 'quiz', 'schedule', 'research'];
+
   const BADGE_ANCHOR = {
-    command:      [60.0, 51.5],
-    research:     [45.0, 47.419],
-    returnmarket: [71.071, 56.613],
-    trial:        [79.286, 64.839],
-    quiz:         [62.143, 62.661],
-    schedule:     [70.357, 70.887],
-    meet:         [23.929, 56.613],
-    lounge:       [38.036, 76.815],
+    command:      [76.0, 32.0],
+    research:     [43.0, 55.0],
+    krstock:      [24.0, 62.0],
+    usstock:      [78.0, 47.0],
+    trial:        [56.0, 66.0],
+    quiz:         [70.0, 75.0],
+    schedule:     [84.0, 66.0],
+    meet:         [17.0, 48.0],
+    lounge:       [31.0, 80.0],
   };
 
   const REPLY_POOL = {
@@ -106,6 +110,71 @@
     return `${d.getMonth() + 1}/${d.getDate()}`;
   }
 
+  /* ---------------- 국장·미장 브리핑 ---------------- */
+  const STOCK_FILTERS = [
+    { id: 'all', label: '전체' },
+    { id: 'KR', label: '🇰🇷 국장', who: '뽀리' },
+    { id: 'US', label: '🇺🇸 미장', who: '보리' },
+  ];
+  const SESSION_TONE = { '장전': 'pre', '초반수급': 'early', '장중': 'mid', '마감': 'close' };
+
+  function stockLinks(p) {
+    const l = p.links || {};
+    const t = String(p.ticker || '').trim();
+    const isUS = !!t && !/^\d{6}$/.test(t);
+    const toss = l.toss || (isUS || !t
+      ? 'https://tossinvest.com/'
+      : `https://tossinvest.com/stocks/A${t}/order`);
+    const naver = l.naver || (!isUS && t ? `https://finance.naver.com/item/main.naver?code=${t}` : '');
+    const tv = l.tradingview || (t ? `https://www.tradingview.com/symbols/${isUS ? encodeURIComponent(t) : 'KRX-' + t}/` : '');
+    return [['토스증권', toss], ['네이버증권', naver], ['TradingView', tv]].filter((x) => x[1]);
+  }
+
+  function defaultStocks(t) {
+    const min = 60000;
+    const noQuote = '시세·등락은 토스·네이버에서 실시간 확인';
+    return [
+      {
+        id: 'kr-open',
+        market: 'KR', session: '장전', author: '뽀리',
+        title: '국장 장전 — 삼성전자·빛과전자 수급 체크',
+        summary: '간밤 미장 흐름과 환율을 먼저 보고, 거래대금이 붙는 종목만 골라 장초반 수급을 확인합니다.',
+        updatedAt: t - 40 * min,
+        picks: [
+          {
+            ticker: '005930', name: '삼성전자', priceNote: noQuote,
+            flowNote: '수급: 외국인·기관 순매수 전환 여부, 프로그램 매수 유입',
+            catalyst: '재료: HBM·파운드리 수주, 환율', links: {},
+          },
+          {
+            ticker: '069540', name: '빛과전자', priceNote: noQuote,
+            flowNote: '수급: 거래대금 급증 여부, 단기 과열 구간',
+            catalyst: '재료: 광통신·광모듈 수주 뉴스', links: {},
+          },
+        ],
+      },
+      {
+        id: 'us-open',
+        market: 'US', session: '장전', author: '보리',
+        title: '미장 프리마켓 — 엔비디아·코히런트 모멘텀',
+        summary: '나스닥·S&P 선물과 미국 10년물 금리를 먼저 확인하고, 프리마켓에서 거래량이 붙는 AI·광통신 쪽 특징주를 정리했습니다.',
+        updatedAt: t - 30 * min,
+        picks: [
+          {
+            ticker: 'NVDA', name: '엔비디아', priceNote: '프리마켓 시세·등락은 토스·TradingView에서 실시간 확인',
+            flowNote: '수급: 프리마켓 거래량 상위권, 갭상승 후 눌림목 여부',
+            catalyst: '재료: AI 데이터센터 CAPEX, 신제품 로드맵', links: {},
+          },
+          {
+            ticker: 'COHR', name: '코히런트', priceNote: '프리마켓 시세·등락은 토스·TradingView에서 실시간 확인',
+            flowNote: '수급: 광트랜시버 테마 동반 수급, 거래대금 증가',
+            catalyst: '재료: 800G·1.6T 광모듈 수요', links: {},
+          },
+        ],
+      },
+    ];
+  }
+
   /* ---------------- default data ---------------- */
   function defaultState() {
     const t = now();
@@ -113,18 +182,29 @@
     return {
       v: 2,
       agents: {
-        bori:   { room: 'command',  status: 'working', line: '5개 파트 돌아가는 중', updatedAt: t },
-        popori: { room: 'research', status: 'working', line: '새 이벤트 찾는 중', updatedAt: t },
+        bori:   { room: 'command',  status: 'working', line: '미장 3타임 브리핑 준비 중', updatedAt: t },
+        popori: { room: 'research', status: 'working', line: '국장 수급 브리핑 준비 중', updatedAt: t },
       },
       parts: [
         {
-          id: 'returnmarket', icon: '🔥', name: '반품마켓', owner: 'bori',
-          status: 'working', badge: '🔥 반품마켓',
-          head: '4시간마다 자동 모니터링',
-          note: '쿠팡 반품마켓에서 차익이 남는 매물만 골라 보고합니다.',
+          id: 'krstock', icon: '📈', name: '국장 전담', short: '국장', owner: 'popori',
+          status: 'working', badge: '📈 국장 전담',
+          head: '평일 3타임 브리핑 · 라운지 07:00·20:00',
+          note: '토스증권 기준 국내 주식 전 업종 수급·단타 브리핑(평일 3회)과 매일 07:00·20:00 국장 중요 이슈를 라운지에 게시합니다. 미장은 보리 담당입니다.',
           reports: [
-            { at: t - 3 * 60 * min, text: '최근 회차 점검 — 기준 넘는 매물 없음(조용히 종료)' },
-            { at: t - 30 * min, text: '다음 점검은 4시간 뒤 자동으로 시작됩니다' },
+            { at: t - 90 * min, text: '국장 전담 확정 — 평일 08:45·09:30·14:40 수급·단타 브리핑' },
+            { at: t - 90 * min, text: '매일 07:00·20:00 라운지 국장 이슈 정리 루틴 등록' },
+          ],
+          updatedAt: t,
+        },
+        {
+          id: 'usstock', icon: '🇺🇸', name: '미장 전담', short: '미장', owner: 'bori',
+          status: 'waiting', badge: '🇺🇸 미장 전담',
+          head: '평일 22:30 · 23:45 · 화~토 06:30 브리핑',
+          note: '나스닥·S&P 선물, 금리, 프리마켓 급등 특징주와 단타 모멘텀을 개장 전 정리합니다. 국장은 뽀리 전담입니다.',
+          reports: [
+            { at: t - 60 * min, text: '미장 전담 확정 — 평일(월~금) 22:30 브리핑 등록' },
+            { at: t - 59 * min, text: '미장 3타임 반영 — 22:30 · 23:45 · 화~토 06:30' },
           ],
           updatedAt: t,
         },
@@ -183,8 +263,16 @@
           note: '지난밤 소식과 오늘 일정, 대기 중인 결과를 한 번에 정리합니다.', updatedAt: t,
         },
         {
-          id: 'r-return', icon: '🔥', title: '쿠팡 반품마켓 디지털 특가', when: '4시간마다', tone: 'loop',
-          note: '차익이 남는 매물만 골라 보고합니다.', updatedAt: t,
+          id: 'r-usmarket', icon: '🇺🇸', title: '미장 프리마켓·단타 브리핑', when: '평일 22:30 · 23:45 · 화~토 06:30', tone: 'evening',
+          note: '프리마켓 지수·금리·단타 특징주를 22:30·23:45에, 미국장 마감 정리와 다음 거래일 체크포인트를 06:30에 올립니다.', updatedAt: t,
+        },
+        {
+          id: 'r-krmarket', icon: '📈', title: '국장 수급·단타 브리핑', when: '평일 08:45 · 09:30 · 14:40', tone: 'loop',
+          note: '토스증권 기준 전 업종에서 거래대금·외국인·기관 수급이 붙는 종목을 장전·장초반·마감전 3타임으로 정리합니다.', updatedAt: t,
+        },
+        {
+          id: 'r-krmarket-lounge', icon: '📰', title: '국장 중요 이슈 정리(라운지)', when: '매일 07:00 · 20:00', tone: 'loop',
+          note: '오전 7시엔 간밤 미장·환율 영향과 장전 이슈, 오후 8시엔 마감 지수·수급과 다음 거래일 체크포인트를 라운지에 올립니다.', updatedAt: t,
         },
         {
           id: 'r-trial-1128', icon: '🎁', title: '포블로그 체험단 발표 확인', when: '11-28 10:30', tone: 'event',
@@ -197,9 +285,14 @@
       ],
       tasks: [
         {
-          id: 'task-returnmarket', owner: 'bori', status: 'working', part: 'returnmarket',
-          title: '쿠팡 반품마켓 디지털 특가 모니터링', due: '4시간마다',
-          memo: '차익 기준 넘는 매물만 보고', updatedAt: t - 4,
+          id: 'task-usstock', owner: 'bori', status: 'waiting', part: 'usstock',
+          title: '미장 프리마켓·단타 브리핑', due: '평일 22:30 · 23:45 / 화~토 06:30',
+          memo: '프리마켓 지수·금리·단타 특징주 정리', updatedAt: t - 4,
+        },
+        {
+          id: 'task-krstock', owner: 'popori', status: 'working', part: 'krstock',
+          title: '국장 전담 수급·단타 브리핑 · 라운지 이슈 정리', due: '평일 08:45·09:30·14:40 / 매일 07:00·20:00',
+          memo: '수급·단타 첫 실행 11-30(월) 08:45 · 라운지 이슈 정리 매일 가동', updatedAt: t - 4,
         },
         {
           id: 'task-poblog', owner: 'bori', status: 'waiting', part: 'trial',
@@ -223,10 +316,11 @@
         },
       ],
       messages: [
-        { id: 'msg-open', from: 'system', text: '비서실이 문을 열었어요. 5개 파트가 실시간으로 이어집니다.', at: t - 5000 },
-        { id: 'msg-b1', from: 'bori', text: '좋은 아침이에요! 반품마켓 모니터링 돌고 있고, 10시 30분 체험단 발표 확인도 예약해 뒀어요.', at: t - 3000 },
-        { id: 'msg-p1', from: 'popori', text: '저는 새 공공기관 퀴즈·경품 찾아서 업무 보드에 올려둘게요!', at: t - 1800 },
+        { id: 'msg-open', from: 'system', text: '비서실이 문을 열었어요. 6개 파트가 실시간으로 이어집니다.', at: t - 5000 },
+        { id: 'msg-b1', from: 'bori', text: '좋은 아침이에요! 미장 프리마켓 브리핑(평일 22:30·23:45) 준비해 둘게요. 10시 30분 체험단 발표 확인도 예약돼 있어요.', at: t - 3000 },
+        { id: 'msg-p1', from: 'popori', text: '저는 국장 수급과 새 공공기관 퀴즈·경품 찾아서 업무 보드에 올려둘게요!', at: t - 1800 },
       ],
+      stocks: defaultStocks(t),
       meta: { title: '피클 합동 비서실', updatedAt: t },
     };
   }
@@ -249,6 +343,7 @@
       const d = defaultState();
       if (!Array.isArray(s.parts) || !s.parts.length) s.parts = d.parts;
       if (!Array.isArray(s.routines) || !s.routines.length) s.routines = d.routines;
+      if (!Array.isArray(s.stocks)) s.stocks = d.stocks;
       for (const id of Object.keys(AGENTS)) if (!s.agents[id]) s.agents[id] = d.agents[id];
       return s;
     } catch { return null; }
@@ -311,6 +406,7 @@
       parts: toKeyed(state.parts),
       routines: toKeyed(state.routines),
       tasks: toKeyed(state.tasks),
+      stocks: toKeyed(state.stocks || []),
       messages: toKeyed(state.messages.slice(-MAX_MESSAGES)),
     });
   }
@@ -346,19 +442,37 @@
     }
   }
 
-  function mergeKeyed(list, remote, { pushNew = true } = {}) {
-    if (!remote || typeof remote !== 'object') return false;
+  /* DB는 공유 원본입니다. DB에서 사라진 파트·루틴·업무·브리핑은 화면에서도
+     같이 사라져야 하므로, 원격 목록을 기준으로 다시 맞춥니다. */
+  function reconcileKeyed(list, remote) {
+    if (!remote || typeof remote !== 'object') return { list, changed: false };
+    const ids = Object.keys(remote).filter((k) => remote[k] && typeof remote[k] === 'object');
+    if (!ids.length) return { list, changed: false };
+    const next = [];
     let changed = false;
-    for (const [id, item] of Object.entries(remote)) {
-      if (!item || typeof item !== 'object') continue;
-      const idx = list.findIndex((x) => x.id === id);
-      if (idx < 0) {
-        if (pushNew) { list.push(item); changed = true; }
-      } else if ((item.updatedAt || 0) > (list[idx].updatedAt || 0)) {
-        list[idx] = item; changed = true;
-      }
+    for (const item of list) {
+      const r = remote[item.id];
+      if (!r) { changed = true; continue; }
+      const merged = { ...item, ...r };
+      if (JSON.stringify(merged) !== JSON.stringify(item)) changed = true;
+      next.push(merged);
     }
-    return changed;
+    const have = new Set(next.map((x) => x.id));
+    for (const id of ids) {
+      if (have.has(id)) continue;
+      next.push({ ...remote[id] });
+      changed = true;
+    }
+    if (!changed) return { list, changed: false };
+    return { list: next, changed: true };
+  }
+
+  function sortParts(list) {
+    const rank = (p) => {
+      const i = PART_ORDER.indexOf(p.id);
+      return i < 0 ? PART_ORDER.length : i;
+    };
+    return list.slice().sort((a, b) => rank(a) - rank(b));
   }
 
   function mergeRemote(remote) {
@@ -375,33 +489,33 @@
       }
     }
 
-    if (mergeKeyed(state.parts, remote.parts)) changed = true;
-    if (mergeKeyed(state.routines, remote.routines)) changed = true;
+    const parts = reconcileKeyed(state.parts, remote.parts);
+    if (parts.changed) { state.parts = sortParts(parts.list); changed = true; }
+
+    const routines = reconcileKeyed(state.routines, remote.routines);
+    if (routines.changed) { state.routines = routines.list; changed = true; }
+
+    const stocks = reconcileKeyed(state.stocks || [], remote.stocks);
+    if (stocks.changed) { state.stocks = stocks.list; changed = true; }
 
     const rt = remote.tasks;
     if (rt && typeof rt === 'object') {
-      for (const [id, t] of Object.entries(rt)) {
-        if (!t || typeof t !== 'object') {
-          const before = state.tasks.length;
-          state.tasks = state.tasks.filter((x) => x.id !== id);
-          if (state.tasks.length !== before) changed = true;
-          continue;
-        }
-        const idx = state.tasks.findIndex((x) => x.id === id);
-        if (idx < 0) { state.tasks.push(t); changed = true; }
-        else if ((t.updatedAt || 0) > (state.tasks[idx].updatedAt || 0)) { state.tasks[idx] = t; changed = true; }
-      }
+      const tasks = reconcileKeyed(state.tasks, rt);
+      if (tasks.changed) { state.tasks = tasks.list; changed = true; }
     }
 
     const rm = remote.messages;
     if (rm && typeof rm === 'object') {
-      let added = 0;
-      const have = new Set(state.messages.map((m) => m.id));
+      const idx = new Map(state.messages.map((m, i) => [m.id, i]));
+      let touched = false;
       for (const [id, m] of Object.entries(rm)) {
-        if (!m || typeof m !== 'object' || have.has(id)) continue;
-        state.messages.push(m); added++;
+        if (!m || typeof m !== 'object') continue;
+        const at = idx.get(id);
+        if (at === undefined) { state.messages.push(m); touched = true; continue; }
+        // 보낸 메시지를 고친 경우(updatedAt)만 DB 내용으로 교체
+        if ((m.updatedAt || 0) > (state.messages[at].updatedAt || 0)) { state.messages[at] = m; touched = true; }
       }
-      if (added) {
+      if (touched) {
         state.messages.sort((a, b) => (a.at || 0) - (b.at || 0));
         if (state.messages.length > MAX_MESSAGES) state.messages = state.messages.slice(-MAX_MESSAGES);
         changed = true;
@@ -566,8 +680,10 @@
     if (!layer) return;
     layer.innerHTML = '';
 
-    // 파트 배지
-    for (const part of state.parts) {
+    // 파트 배지 — 좁은 화면에서는 아래쪽 도크에 모아 겹치지 않게 보여줍니다
+    const dock = document.createElement('div');
+    dock.className = 'part-dock';
+    for (const part of sortParts(state.parts)) {
       const a = BADGE_ANCHOR[part.id] || [50, 50];
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -582,8 +698,9 @@
         + `<span class="pb-name">${escapeHtml(part.name)}</span>`
         + `<span class="pb-short">${escapeHtml(short)}</span><i class="pb-dot"></i>`;
       btn.addEventListener('click', (e) => { e.stopPropagation(); openPartSheet(part.id); });
-      layer.appendChild(btn);
+      dock.appendChild(btn);
     }
+    layer.appendChild(dock);
     // 방 배지
     for (const [rid, room] of Object.entries(ROOMS)) {
       if (rid === 'research') continue; // 뽀리 리서치 파트 배지가 그 자리를 씀
@@ -634,7 +751,7 @@
       const busy = state.parts.filter((p) => p.status === 'working').length;
       title.textContent = busy
         ? `${busy}개 파트가 지금 움직이고 있어요`
-        : '5개 파트가 다음 일을 기다리고 있어요';
+        : `${state.parts.length}개 파트가 다음 일을 기다리고 있어요`;
     }
   }
 
@@ -772,7 +889,7 @@
     const box = $('#partsList');
     if (!box) return;
     box.innerHTML = '';
-    for (const p of state.parts) {
+    for (const p of sortParts(state.parts)) {
       const st = PART_STATUS[p.status] || PART_STATUS.waiting;
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -797,7 +914,76 @@
     }
   }
 
-  function renderAll() { renderScene(); renderRoutines(); renderChat(); renderBoard(); renderParts(); }
+  /* ---------------- rendering: 국장·미장 브리핑 ---------------- */
+  let stocksFilter = 'all';
+
+  function fmtStockTime(ts) {
+    if (!ts) return '';
+    return `${fmtDay(ts)} ${fmtTime(ts)}`.trim();
+  }
+
+  function stockCardHtml(s) {
+    const picks = Array.isArray(s.picks) ? s.picks : [];
+    const who = s.author === '뽀리' || s.author === 'popori' ? 'popori' : 'bori';
+    const whoLabel = s.author || (who === 'popori' ? '뽀리' : '보리');
+    const market = s.market === 'US' ? '🇺🇸 미장' : '🇰🇷 국장';
+    const tone = SESSION_TONE[s.session] || 'mid';
+    const pickHtml = picks.map((p) => {
+      const links = stockLinks(p).map(([label, href]) =>
+        `<a class="pick-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`).join('');
+      const rows = [['시세', p.priceNote], ['수급', p.flowNote], ['재료', p.catalyst]]
+        .filter(([, v]) => v)
+        .map(([k, v]) => `<div class="pick-row"><span>${k}</span><p>${escapeHtml(v)}</p></div>`).join('');
+      return `<div class="pick">
+        <div class="pick-head">
+          <b class="pick-name">${escapeHtml(p.name || p.ticker || '')}</b>
+          <span class="pick-ticker">${escapeHtml(p.ticker || '')}</span>
+        </div>
+        <div class="pick-rows">${rows}</div>
+        <div class="pick-links">${links}</div>
+      </div>`;
+    }).join('');
+    return `<article class="stock-card" data-market="${escapeHtml(s.market || 'KR')}" data-tone="${tone}">
+      <div class="sc-top">
+        <span class="sc-session" data-tone="${tone}">${escapeHtml(s.session || '장중')}</span>
+        <span class="sc-author ${who}">${escapeHtml(whoLabel)}</span>
+        <span class="sc-market">${market}</span>
+        <time class="sc-time">${escapeHtml(fmtStockTime(s.updatedAt))}</time>
+      </div>
+      <h4 class="sc-title">${escapeHtml(s.title || '브리핑')}</h4>
+      ${s.summary ? `<p class="sc-summary">${escapeHtml(s.summary)}</p>` : ''}
+      <div class="pick-list">${pickHtml || '<p class="muted">정리된 종목이 없습니다.</p>'}</div>
+    </article>`;
+  }
+
+  function renderStocks() {
+    const box = $('#stockList');
+    if (!box) return;
+    const all = Array.isArray(state.stocks) ? state.stocks : [];
+    const list = all
+      .filter((s) => stocksFilter === 'all' || s.market === stocksFilter)
+      .slice()
+      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    box.innerHTML = list.length
+      ? list.map(stockCardHtml).join('')
+      : '<div class="stock-empty">아직 쌓인 브리핑이 없어요.<br>평일 장전·장중에 자동으로 올라옵니다.</div>';
+    const cnt = $('#stockCount');
+    if (cnt) cnt.textContent = String(list.length);
+  }
+
+  function setupStocks() {
+    const row = $('#stockFilter');
+    if (!row) return;
+    row.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-sfilter]');
+      if (!b) return;
+      stocksFilter = b.dataset.sfilter;
+      $$('#stockFilter .fchip').forEach((c) => c.classList.toggle('is-active', c === b));
+      renderStocks();
+    });
+  }
+
+  function renderAll() { renderScene(); renderRoutines(); renderChat(); renderBoard(); renderParts(); renderStocks(); }
 
   /* ---------------- interactions: chat ---------------- */
   function setupComposer() {
@@ -1158,11 +1344,12 @@
     if (tab === 'chat') renderChat();
     if (tab === 'board') renderBoard();
     if (tab === 'parts') renderParts();
+    if (tab === 'stocks') renderStocks();
   }
   function setView(view) {
     document.body.dataset.view = view;
     $$('.nav-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.view === view));
-    if (view === 'chat' || view === 'board' || view === 'parts') setTab(view);
+    if (view === 'chat' || view === 'board' || view === 'parts' || view === 'stocks') setTab(view);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -1190,6 +1377,7 @@
     setupBoard();
     setupSettings();
     setupNav();
+    setupStocks();
     tickClock();
     setInterval(tickClock, 20000);
 

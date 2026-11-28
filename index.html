@@ -4,14 +4,14 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>피클 합동 비서실</title>
-<meta name="description" content="보리와 뽀리가 함께 일하는 합동 비서실 — 5개 파트 오피스, 실시간 채팅, 정기 루틴" />
+<meta name="description" content="보리와 뽀리가 함께 일하는 합동 비서실 — 6개 파트 오피스, 국장·미장 브리핑, 실시간 채팅, 정기 루틴" />
 <meta name="theme-color" content="#FBF3E7" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="비서실" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta property="og:title" content="피클 합동 비서실" />
-<meta property="og:description" content="보리와 뽀리가 함께 일하는 5개 파트 오피스" />
+<meta property="og:description" content="보리와 뽀리가 함께 일하는 6개 파트 오피스" />
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="icon.svg" />
@@ -33,7 +33,7 @@
     </span>
     <div class="brand-text">
       <h1>피클 합동 비서실</h1>
-      <p id="brandSub">보리 · 뽀리 · 5개 파트</p>
+      <p id="brandSub">보리 · 뽀리 · 6개 파트</p>
     </div>
   </div>
 
@@ -55,11 +55,11 @@
     <section class="pane hero-pane" aria-label="비서실 본부">
       <div class="hero-head">
         <span class="hero-eyebrow">👑 보리·뽀리 비서실 본부</span>
-        <h2 class="hero-title" id="heroTitle">5개 파트가 움직이고 있어요</h2>
+        <h2 class="hero-title" id="heroTitle">6개 파트가 움직이고 있어요</h2>
         <p class="hero-sub">파트 배지나 캐릭터를 눌러 보세요. 최근 보고와 진행 현황을 바로 볼 수 있어요.</p>
         <div class="hero-chips">
           <span class="hchip live" id="syncChip"><i class="hdot"></i><span id="syncChipText">실시간 동기화 ON</span></span>
-          <span class="hchip"><i class="hdot dot-part"></i><b id="partCount">5</b>개 파트 가동</span>
+          <span class="hchip"><i class="hdot dot-part"></i><b id="partCount">6</b>개 파트 가동</span>
           <span class="hchip team"><span class="team-av bori">보</span><span class="team-av popori">뽀</span> 보리 · 뽀리</span>
         </div>
       </div>
@@ -124,15 +124,19 @@
   <section class="pane side-pane" id="sidePane">
     <div class="tabs" role="tablist" aria-label="패널 전환">
       <button class="tab is-active" data-tab="chat" role="tab" aria-selected="true">
-        <span class="tab-ico">💬</span>합동 채팅
+        <span class="tab-ico">💬</span>채팅
         <span class="tab-count" id="chatCount">0</span>
       </button>
       <button class="tab" data-tab="board" role="tab" aria-selected="false">
-        <span class="tab-ico">📋</span>업무 보드
+        <span class="tab-ico">📋</span>업무
         <span class="tab-count" id="boardCount">0</span>
       </button>
       <button class="tab" data-tab="parts" role="tab" aria-selected="false">
         <span class="tab-ico">🗂️</span>파트
+      </button>
+      <button class="tab" data-tab="stocks" role="tab" aria-selected="false" title="국장·미장 실시간 수급·브리핑">
+        <span class="tab-ico">📈</span>국장·미장
+        <span class="tab-count" id="stockCount">0</span>
       </button>
     </div>
 
@@ -221,12 +225,26 @@
       </div>
       <div class="parts-list" id="partsList"></div>
     </div>
+
+    <!-- 국장·미장 브리핑 -->
+    <div class="tab-panel" data-panel="stocks">
+      <div class="stock-head">
+        <p class="muted">국장은 뽀리, 미장은 보리가 수급과 단타 재료를 정리해 올립니다. 시세·수급은 바로가기에서 실시간으로 확인하세요.</p>
+        <div class="stock-filter" id="stockFilter" role="group" aria-label="시장 필터">
+          <button type="button" class="fchip is-active" data-sfilter="all">전체</button>
+          <button type="button" class="fchip" data-sfilter="KR">🇰🇷 국장 <span>뽀리</span></button>
+          <button type="button" class="fchip" data-sfilter="US">🇺🇸 미장 <span>보리</span></button>
+        </div>
+      </div>
+      <div class="stock-list" id="stockList"></div>
+    </div>
   </section>
 
 </main>
 
 <nav class="bottom-nav" aria-label="화면 이동">
   <button type="button" class="nav-btn is-active" data-view="office"><span>🏢</span>본부</button>
+  <button type="button" class="nav-btn" data-view="stocks"><span>📈</span>국장·미장</button>
   <button type="button" class="nav-btn" data-view="chat"><span>💬</span>채팅</button>
   <button type="button" class="nav-btn" data-view="board"><span>📋</span>업무</button>
   <button type="button" class="nav-btn" data-view="parts"><span>🗂️</span>파트</button>
