@@ -207,7 +207,7 @@
           { label: 'Lumentum 1Q FY27', url: 'https://www.investor.lumentum.com/financial-news-releases/news-details/2026/Lumentum-Announces-First-Quarter-of-Fiscal-Year-2027-Financial-Results/default.aspx' },
           { label: 'FRED 10년물', url: 'https://fred.stlouisfed.org/series/DGS10' },
         ],
-        updatedAt: t - 95 * min,
+        updatedAt: t - 8 * 60 * min,
       },
       {
         id: 'kr-news-sample',
@@ -232,7 +232,7 @@
           { label: 'DART 공시', url: 'https://dart.fss.or.kr/' },
           { label: '네이버금융 빛과전자', url: 'https://finance.naver.com/item/main.naver?code=069540' },
         ],
-        updatedAt: t - 17 * 60 * min,
+        updatedAt: t - 60 * min,
       },
       {
         id: 'macro-news-sample',
