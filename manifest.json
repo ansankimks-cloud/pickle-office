@@ -1,0 +1,18 @@
+{
+  "name": "피클 합동 비서실",
+  "short_name": "비서실",
+  "description": "보리와 뽀리가 함께 일하는 오피스 — 오피스 맵, 멘션 채팅, 공유 업무 보드",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#080d19",
+  "theme_color": "#0a1020",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
