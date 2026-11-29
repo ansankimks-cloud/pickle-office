@@ -21,11 +21,11 @@
 
   /* 3D 렌더링 오피스 이미지 위 % 좌표 (좌상단 0,0 / 우하단 100,100) */
   const ROOMS = {
-    command:  { label: '보리 자리',    icon: '👑', anchor: [45.5, 48.0] },
-    research: { label: '뽀리 자리',    icon: '🤖', anchor: [59.5, 52.0] },
-    spare:    { label: '새 피클 자리', icon: '🌱', anchor: [84.0, 56.5] },
-    meet:     { label: '대회의실',     icon: '🗣️', anchor: [28.0, 47.0] },
-    lounge:   { label: '라운지',       icon: '☕', anchor: [31.0, 70.0] },
+    command:  { label: '보리 자리',    icon: '👑', anchor: [44.5, 47.0] },
+    research: { label: '뽀리 자리',    icon: '🤖', anchor: [60.5, 51.0] },
+    spare:    { label: '새 피클 자리', icon: '🌱', anchor: [83.5, 55.5] },
+    meet:     { label: '대회의실',     icon: '🗣️', anchor: [32.5, 33.0] },
+    lounge:   { label: '라운지',       icon: '☕', anchor: [30.0, 68.0] },
   };
 
   const STATUSES = {
@@ -68,9 +68,9 @@
     /* 구역 라벨 — 각 자리·회의실·라운지 위쪽에 떠 있는 유리 핀 */
     command:      [50.5, 23.0],
     research:     [65.5, 30.0],
-    spare:        [88.0, 36.5],
-    meet:         [29.0, 30.0],
-    lounge:       [22.5, 60.0],
+    spare:        [86.5, 36.0],
+    meet:         [32.5, 33.0],
+    lounge:       [30.0, 68.0],
     /* 업무 파트 — 오피스 앞쪽 빈 바닥의 2열 카드 */
     krstock:      [68.0, 63.0],
     usstock:      [84.0, 63.0],
