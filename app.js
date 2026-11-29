@@ -19,23 +19,27 @@
   const POLL_HIDDEN = 15000;
   const MAX_MESSAGES = 240;
 
+  /* 3D 렌더링 오피스 이미지 위 % 좌표 (좌상단 0,0 / 우하단 100,100) */
   const ROOMS = {
-    command:  { label: '지휘실',       icon: '👑', anchor: [67.857, 41.855] },
-    research: { label: '뽀리 리서치',  icon: '🤖', anchor: [51.25, 38.105] },
-    meet:     { label: '대회의실',     icon: '🗣️', anchor: [34.821, 49.234] },
-    lounge:   { label: '라운지',       icon: '☕', anchor: [33.929, 68.952] },
+    command:  { label: '보리 자리',    icon: '👑', anchor: [45.5, 48.0] },
+    research: { label: '뽀리 자리',    icon: '🤖', anchor: [59.5, 52.0] },
+    spare:    { label: '새 피클 자리', icon: '🌱', anchor: [84.0, 56.5] },
+    meet:     { label: '대회의실',     icon: '🗣️', anchor: [28.0, 47.0] },
+    lounge:   { label: '라운지',       icon: '☕', anchor: [31.0, 70.0] },
   };
 
   const STATUSES = {
     working: { label: '작업 중', icon: '🖥️' },
     waiting: { label: '대기',    icon: '⏳' },
+    ready:   { label: '합류 대기', icon: '🌱' },
     meeting: { label: '회의 중', icon: '🗣️' },
     rest:    { label: '휴식',    icon: '☕' },
   };
 
   const AGENTS = {
-    bori:   { name: '보리', av: '보', role: '메인 비서 · 지휘실', home: 'command' },
-    popori: { name: '뽀리', av: '뽀', role: '보조 비서 · 리서치', home: 'research' },
+    bori:    { name: '보리',    av: '보', role: '메인 비서 · 지휘실',        home: 'command' },
+    popori:  { name: '뽀리',    av: '뽀', role: '보조 비서 · 리서치',        home: 'research' },
+    pickle3: { name: '새 피클', av: '3', role: '세 번째 피클 · 합류 대기', home: 'spare' },
   };
 
   const TASK_STATUS = {
@@ -61,15 +65,19 @@
   const PART_ORDER = ['krstock', 'usstock', 'trial', 'quiz', 'schedule', 'research'];
 
   const BADGE_ANCHOR = {
-    command:      [76.0, 32.0],
-    research:     [43.0, 55.0],
-    krstock:      [24.0, 62.0],
-    usstock:      [78.0, 47.0],
-    trial:        [56.0, 66.0],
-    quiz:         [70.0, 75.0],
-    schedule:     [84.0, 66.0],
-    meet:         [17.0, 48.0],
-    lounge:       [31.0, 80.0],
+    /* 구역 라벨 — 각 자리·회의실·라운지 위쪽에 떠 있는 유리 핀 */
+    command:      [50.5, 23.0],
+    research:     [65.5, 30.0],
+    spare:        [88.0, 36.5],
+    meet:         [29.0, 30.0],
+    lounge:       [22.5, 60.0],
+    /* 업무 파트 — 오피스 앞쪽 빈 바닥의 2열 카드 */
+    krstock:      [68.0, 63.0],
+    usstock:      [84.0, 63.0],
+    trial:        [68.0, 73.0],
+    quiz:         [84.0, 73.0],
+    schedule:     [68.0, 83.0],
+    researchPart: [84.0, 83.0],
   };
 
   const REPLY_POOL = {
@@ -84,6 +92,12 @@
       '리서치 시작할게요. 후보 몇 개로 추려서 보고드릴게요.',
       '네, 확인했어요. 업무 보드에 등록해 둘게요.',
       '조사해서 한눈에 보이게 정리해 둘게요!',
+    ],
+    pickle3: [
+      '안녕하세요, 새로 합류한 피클이에요. 첫 업무 기다리고 있어요!',
+      '자리 정리해 두었어요. 어떤 일부터 맡길까요?',
+      '네! 배운 대로 차근차근 해 볼게요.',
+      '맡겨 주시면 바로 시작할게요.',
     ],
   };
 
@@ -267,8 +281,9 @@
     return {
       v: 2,
       agents: {
-        bori:   { room: 'command',  status: 'working', line: '미장 3타임 브리핑 준비 중', updatedAt: t },
-        popori: { room: 'research', status: 'working', line: '국장 수급 브리핑 준비 중', updatedAt: t },
+        bori:    { room: 'command',  status: 'working', line: '미장 3타임 브리핑 준비 중', updatedAt: t },
+        popori:  { room: 'research', status: 'working', line: '국장 수급 브리핑 준비 중', updatedAt: t },
+        pickle3: { room: 'spare',    status: 'ready',   line: '새 자리에서 첫 업무를 기다리는 중', updatedAt: t },
       },
       parts: [
         {
@@ -724,24 +739,32 @@
   /* ---------------- rendering: characters ---------------- */
   function charSVG(kind) {
     const isB = kind === 'bori';
+    const isP = kind === 'popori';
     const gid = `grad-${kind}`;
-    const c1 = isB ? '#FFE3A8' : '#B6F3E6';
-    const c2 = isB ? '#F3B45E' : '#45CBAA';
-    const c3 = isB ? '#D08429' : '#1EA184';
+    const c1 = isB ? '#FFE3A8' : isP ? '#B6F3E6' : '#D3E8FF';
+    const c2 = isB ? '#F3B45E' : isP ? '#45CBAA' : '#74B0F0';
+    const c3 = isB ? '#D08429' : isP ? '#1EA184' : '#3D74C6';
     const belly = isB
       ? `<circle cx="60" cy="92" r="15" fill="#FFF6E4" opacity=".95"/>
          <text x="60" y="99" text-anchor="middle" font-size="20" font-weight="800" fill="#B96C22"
                font-family="Pretendard, 'Apple SD Gothic Neo', sans-serif">ㅂ</text>`
-      : `<circle cx="60" cy="92" r="15" fill="#F3FFFB" opacity=".92"/>
-         <path d="M60 84.5l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="#25B394"/>`;
+      : isP
+      ? `<circle cx="60" cy="92" r="15" fill="#F3FFFB" opacity=".92"/>
+         <path d="M60 84.5l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="#25B394"/>`
+      : `<circle cx="60" cy="92" r="15" fill="#F4FAFF" opacity=".94"/>
+         <path d="M60 84l2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.6-.8z" fill="#3D74C6"/>`;
 
     const head = isB
       ? `<path d="M60 32c-1-9 3-15 11-18 1 9-3 15-11 18z" fill="#8FC271"/>
          <path d="M60 32c1-8-3-13-10-16 0 8 3 13 10 16z" fill="#6FA455"/>`
-      : `<path d="M26 63a34 34 0 0 1 68 0" fill="none" stroke="#B7A6FF" stroke-width="6.5" stroke-linecap="round"/>
+      : isP
+      ? `<path d="M26 63a34 34 0 0 1 68 0" fill="none" stroke="#B7A6FF" stroke-width="6.5" stroke-linecap="round"/>
          <rect x="19" y="56" width="12" height="20" rx="6" fill="#B7A6FF"/>
          <rect x="89" y="56" width="12" height="20" rx="6" fill="#B7A6FF"/>
-         <path d="M60 30l2 4.4 4.8.5-3.6 3.2.9 4.7-4.1-2.4-4.1 2.4.9-4.7-3.6-3.2 4.8-.5z" fill="#FFE08A"/>`;
+         <path d="M60 30l2 4.4 4.8.5-3.6 3.2.9 4.7-4.1-2.4-4.1 2.4.9-4.7-3.6-3.2 4.8-.5z" fill="#FFE08A"/>`
+      : `<path d="M60 33c0-9 5-15 13-17-1 10-5 15-13 17z" fill="#8FBEF0"/>
+         <path d="M60 33c0-8-4-13-11-15 1 9 4 13 11 15z" fill="#5E97DA"/>
+         <circle cx="60" cy="30" r="3.4" fill="#F4FAFF"/>`;
 
     return `<svg class="ch" viewBox="0 0 120 124" aria-hidden="true">
       <defs>
@@ -775,7 +798,7 @@
     const dock = document.createElement('div');
     dock.className = 'part-dock';
     for (const part of sortParts(state.parts)) {
-      const a = BADGE_ANCHOR[part.id] || [50, 50];
+      const a = (part.id === 'research' ? BADGE_ANCHOR.researchPart : BADGE_ANCHOR[part.id]) || [50, 50];
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'part-badge';
@@ -794,12 +817,11 @@
     layer.appendChild(dock);
     // 방 배지
     for (const [rid, room] of Object.entries(ROOMS)) {
-      if (rid === 'research') continue; // 뽀리 리서치 파트 배지가 그 자리를 씀
       const a = BADGE_ANCHOR[rid];
       if (!a) continue;
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'part-badge room-badge';
+      btn.className = `part-badge room-badge${rid === 'spare' ? ' is-spare' : ''}`;
       btn.style.setProperty('--x', `${a[0]}%`);
       btn.style.setProperty('--y', `${a[1]}%`);
       btn.dataset.room = '';
@@ -870,7 +892,7 @@
   /* ---------------- rendering: chat ---------------- */
   function fmtText(t) {
     return escapeHtml(t)
-      .replace(/@(보리|뽀리|전체)/g, '<span class="men">@$1</span>')
+      .replace(/@(새 피클|보리|뽀리|전체)/g, '<span class="men">@$1</span>')
       .replace(/\n/g, '<br>');
   }
 
@@ -920,7 +942,7 @@
   /* ---------------- rendering: board ---------------- */
   function taskMatches(t) {
     if (filter === 'all') return true;
-    if (filter === 'bori' || filter === 'popori') return t.owner === filter;
+    if (filter === 'bori' || filter === 'popori' || filter === 'pickle3') return t.owner === filter;
     return t.status === filter;
   }
 
@@ -1171,8 +1193,11 @@
     if (!autoReply) return;
 
     const targets = [];
-    if (/@보리|@전체/.test(text) || !/@뽀리/.test(text)) targets.push('bori');
-    if (/@뽀리|@전체/.test(text)) targets.push('popori');
+    const toAll = /@전체/.test(text);
+    if (toAll || /@보리/.test(text)) targets.push('bori');
+    if (toAll || /@뽀리/.test(text)) targets.push('popori');
+    if (toAll || /@(새 ?피클|피클 ?3)/.test(text)) targets.push('pickle3');
+    if (!targets.length) targets.push('bori');
 
     targets.forEach((id, i) => {
       setTimeout(() => {

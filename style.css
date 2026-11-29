@@ -222,12 +222,13 @@ html[data-theme="dark"] .hchip{ background:rgba(255,244,228,.08); border-color:r
 }
 .team-av.bori{ background:linear-gradient(150deg,#FFD98A,#E39B4B); color:#5A3A16; }
 .team-av.popori{ background:linear-gradient(150deg,#A9F2E2,#3FC3A5); color:#0B4A3E; }
+.team-av.pickle3{ background:linear-gradient(150deg,#CFE6FF,#6FA9EC); color:#123A6B; }
 
 /* ---------- isometric stage ---------- */
 .iso-stage{
   position:relative; margin-top:14px; border-radius:22px; overflow:hidden;
-  aspect-ratio:840/620;
-  background:radial-gradient(120% 90% at 50% 6%, var(--stage-1), var(--stage-2) 78%);
+  aspect-ratio:4/3;
+  background:#D9BE96;
   border:1px solid rgba(201,151,95,.26);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.65), 0 18px 34px -26px rgba(94,58,20,.6);
 }
@@ -236,8 +237,18 @@ html[data-theme="dark"] .iso-stage{
   box-shadow:inset 0 1px 0 rgba(255,240,220,.06), 0 20px 40px -28px #000;
 }
 .iso-scene{ position:absolute; inset:0; }
-.iso-svg{ width:100%; height:100%; display:block; }
-html[data-theme="dark"] .iso-svg{ }
+.iso-bg{ width:100%; height:100%; display:block; object-fit:cover; object-position:50% 50%; transform:scale(1.008); }
+.iso-shade{
+  position:absolute; inset:0; pointer-events:none;
+  background:
+    radial-gradient(120% 74% at 50% 0%, rgba(255,236,203,.18), rgba(255,236,203,0) 58%),
+    linear-gradient(180deg, rgba(74,43,14,.10) 0%, rgba(74,43,14,0) 20%, rgba(74,43,14,0) 70%, rgba(74,43,14,.26) 100%);
+}
+html[data-theme="dark"] .iso-bg{ filter:brightness(.84) saturate(.94) contrast(1.02); }
+html[data-theme="dark"] .iso-shade{
+  background:
+    linear-gradient(180deg, rgba(8,5,2,.34) 0%, rgba(8,5,2,0) 26%, rgba(8,5,2,0) 64%, rgba(8,5,2,.5) 100%);
+}
 
 .iso-layer{ position:absolute; inset:0; pointer-events:none; }
 
@@ -245,19 +256,25 @@ html[data-theme="dark"] .iso-svg{ }
   position:absolute; left:var(--x); top:var(--y);
   transform:translate(-50%,-50%);
   display:inline-flex; align-items:center; gap:5px;
-  padding:5px 10px 5px 8px; border-radius:999px; cursor:pointer;
-  background:#fff; border:1px solid rgba(122,84,42,.18);
-  box-shadow:0 10px 20px -12px rgba(94,58,20,.75), 0 1px 0 rgba(255,255,255,.9) inset;
-  font-size:11.5px; font-weight:800; color:#5C4127; white-space:nowrap;
+  padding:6px 11px 6px 9px; border-radius:999px; cursor:pointer;
+  background:rgba(255,252,246,.58);
+  -webkit-backdrop-filter:blur(13px) saturate(1.45);
+  backdrop-filter:blur(13px) saturate(1.45);
+  border:1px solid rgba(255,255,255,.55);
+  box-shadow:0 12px 26px -16px rgba(48,26,6,.95), inset 0 1px 0 rgba(255,255,255,.72);
+  font-size:11px; font-weight:800; color:#452C12; white-space:nowrap;
+  text-shadow:0 1px 0 rgba(255,255,255,.5);
   pointer-events:auto;
-  transition:transform .18s var(--ease), box-shadow .2s, border-color .2s;
+  transition:transform .18s var(--ease), box-shadow .2s, border-color .2s, background .2s;
   animation:pop .32s var(--ease) both;
 }
 html[data-theme="dark"] .part-badge{
-  background:#2E2117; color:#F4E4CE; border-color:rgba(255,229,196,.2);
-  box-shadow:0 12px 22px -12px #000, inset 0 1px 0 rgba(255,240,220,.08);
+  background:rgba(38,26,17,.52); color:#F6E8D4; border-color:rgba(255,235,205,.2);
+  text-shadow:0 1px 2px rgba(0,0,0,.45);
+  box-shadow:0 12px 24px -14px #000, inset 0 1px 0 rgba(255,240,220,.1);
 }
-.part-badge:hover{ border-color:rgba(201,119,42,.45); box-shadow:0 14px 24px -12px rgba(94,58,20,.85); transform:translate(-50%,-50%) translateY(-2px); }
+.part-badge:hover{ border-color:rgba(255,255,255,.8); background:rgba(255,253,248,.78); box-shadow:0 16px 28px -14px rgba(48,26,6,1); transform:translate(-50%,-50%) translateY(-2px); }
+html[data-theme="dark"] .part-badge:hover{ background:rgba(48,34,22,.7); border-color:rgba(255,235,205,.38); }
 .part-badge:active{ transform:translate(-50%,-50%) scale(.97); }
 .part-badge .pb-ico{ font-size:12px; line-height:1; }
 .part-badge .pb-dot{ width:6px; height:6px; border-radius:50%; margin-left:1px; background:var(--ok); }
@@ -266,6 +283,15 @@ html[data-theme="dark"] .part-badge{
 .part-badge[data-status="rest"] .pb-dot{ background:var(--mint); }
 .part-badge .pb-short{ display:none; }
 .part-badge.is-focus{ outline:2px solid rgba(227,155,75,.55); outline-offset:2px; }
+.part-badge.room-badge{
+  padding:4px 9px; font-size:10px; font-weight:800; letter-spacing:-.01em;
+  background:rgba(255,252,246,.44); border-color:rgba(255,255,255,.45);
+  color:#553516;
+}
+html[data-theme="dark"] .part-badge.room-badge{ background:rgba(30,20,12,.44); color:#F0DFC6; }
+.part-badge.room-badge .pb-ico{ font-size:10.5px; opacity:.9; }
+.part-badge.room-badge.is-spare{ color:#246050; border-color:rgba(125,226,196,.5); }
+html[data-theme="dark"] .part-badge.room-badge.is-spare{ color:#BDF3E1; }
 
 /* ---------- 파트 배지 도크 (좁은 화면에서 겹침 방지) ---------- */
 .iso-stage{ container-type:inline-size; }
@@ -317,6 +343,7 @@ html[data-theme="dark"] .part-badge{
   box-shadow:0 4px 10px -6px rgba(94,58,20,.7);
 }
 .iso-agent[data-agent="popori"] .nametag{ background:rgba(233,255,250,.96); color:#0B4A3E; }
+.iso-agent[data-agent="pickle3"] .nametag{ background:rgba(236,246,255,.96); color:#1D3F6A; }
 html[data-theme="dark"] .iso-agent .nametag{ background:#33261B; color:#F4E4CE; }
 @keyframes bob{ 0%,100%{ transform:translate(-50%,-100%) } 50%{ transform:translate(-50%,calc(-100% - 5px)) } }
 
@@ -552,6 +579,7 @@ html[data-theme="dark"] .fchip.is-active{ color:#F5C489; }
 }
 .pill.owner-bori{ color:#A86E29; background:rgba(227,155,75,.16); border-color:rgba(227,155,75,.3); }
 .pill.owner-popori{ color:#1F8F76; background:rgba(63,195,165,.14); border-color:rgba(63,195,165,.28); }
+.pill.owner-pickle3{ color:#2C5FA8; background:rgba(111,169,236,.16); border-color:rgba(111,169,236,.3); }
 .pill.st-waiting{ color:#A07A16; background:rgba(217,147,39,.15); border-color:rgba(217,147,39,.3); }
 .pill.st-working{ color:#B4651F; background:rgba(227,155,75,.2); border-color:rgba(227,155,75,.4); }
 .pill.st-done{ color:#2E6B4E; background:rgba(59,174,124,.15); border-color:rgba(59,174,124,.3); }
@@ -806,160 +834,6 @@ html[data-theme="dark"] .nc-source:hover{ color:#F5C489; }
 }
 html[data-theme="dark"] .toast{ background:#F7E6CE; color:#2A1E15; }
 .toast.show{ opacity:1; transform:translate(-50%, 0); }
-
-/* ==========================================================================
-   isometric scene palette (SVG class fills)
-   ========================================================================== */
-html[data-theme="light"] .iso-svg .f-base{fill:#F0E0C4}
-html[data-theme="light"] .iso-svg .f-plank-a{fill:url(#gFloorA)}
-html[data-theme="light"] .iso-svg .f-plank-b{fill:url(#gFloorB)}
-html[data-theme="light"] .iso-svg .f-seam{stroke:#DCC5A0;stroke-width:1.1;opacity:.7}
-html[data-theme="light"] .iso-svg .f-grain{stroke:#D8BE97;stroke-width:1.2;opacity:.4}
-html[data-theme="light"] .iso-svg .f-edge-l{fill:#D3A473}
-html[data-theme="light"] .iso-svg .f-edge-r{fill:#B48450}
-html[data-theme="light"] .iso-svg .wall-top{fill:#FFF6E7}
-html[data-theme="light"] .iso-svg .wall-in-r{fill:url(#gWallR)}
-html[data-theme="light"] .iso-svg .wall-side-r{fill:#DCC09B}
-html[data-theme="light"] .iso-svg .wall-in-l{fill:url(#gWallL)}
-html[data-theme="light"] .iso-svg .wall-side-l{fill:#E0C6A2}
-html[data-theme="light"] .iso-svg .wains{fill:#E5C99F}
-html[data-theme="light"] .iso-svg .batten{fill:#F5E7D0}
-html[data-theme="light"] .iso-svg .trim{fill:#C99A61}
-html[data-theme="light"] .iso-svg .trim-2{fill:#E4CBAA}
-html[data-theme="light"] .iso-svg .frame-wood{fill:#C9985F}
-html[data-theme="light"] .iso-svg .frame-in{fill:#FBF0DC}
-html[data-theme="light"] .iso-svg .frame-art{fill:#F2D3A4}
-html[data-theme="light"] .iso-svg .shelf-in{fill:#E4C79E}
-html[data-theme="light"] .iso-svg .shelf-board{fill:#C4965F}
-html[data-theme="light"] .iso-svg .sky{fill:#FFE6B8}
-html[data-theme="light"] .iso-svg .sky-low{fill:#FFD292}
-html[data-theme="light"] .iso-svg .sun{fill:#FFC15F}
-html[data-theme="light"] .iso-svg .book-1{fill:#C06C44}
-html[data-theme="light"] .iso-svg .book-2{fill:#728F6B}
-html[data-theme="light"] .iso-svg .book-3{fill:#CF984D}
-html[data-theme="light"] .iso-svg .book-4{fill:#8E6E92}
-html[data-theme="light"] .iso-svg .book-5{fill:#6C8CA8}
-html[data-theme="light"] .iso-svg .clock-ring{fill:none;stroke:#B07F4C;stroke-width:1.8}
-html[data-theme="light"] .iso-svg .clock-face{fill:#FFF9ED}
-html[data-theme="light"] .iso-svg .clock-hand{stroke:#7E5630;stroke-width:1.5;stroke-linecap:round}
-html[data-theme="light"] .iso-svg .hanger{stroke:#8E6B47;stroke-width:1.2;fill:none}
-html[data-theme="light"] .iso-svg .leaf-a{fill:#84A866}
-html[data-theme="light"] .iso-svg .leaf-b{fill:#658F4F}
-html[data-theme="light"] .iso-svg .rug-round{fill:#EBCBA5}
-html[data-theme="light"] .iso-svg .rug-round-2{fill:#DEB88F}
-html[data-theme="light"] .iso-svg .rug-cmd{fill:#E9CBA6}
-html[data-theme="light"] .iso-svg .rug-cmd-2{fill:#DCB98F}
-html[data-theme="light"] .iso-svg .rug-meet{fill:#E7CFB0}
-html[data-theme="light"] .iso-svg .w-top{fill:#CE9459}
-html[data-theme="light"] .iso-svg .w-left{fill:#A97139}
-html[data-theme="light"] .iso-svg .w-right{fill:#87552A}
-html[data-theme="light"] .iso-svg .w-top-hi{fill:#E7BE86;opacity:.8}
-html[data-theme="light"] .iso-svg .leg{fill:#7A5028}
-html[data-theme="light"] .iso-svg .pot-top{fill:#CE8C55}
-html[data-theme="light"] .iso-svg .pot-l{fill:#B0713C}
-html[data-theme="light"] .iso-svg .pot-r{fill:#8B572D}
-html[data-theme="light"] .iso-svg .scr-body{fill:#EDE0C7}
-html[data-theme="light"] .iso-svg .scr-bezel{fill:#D2BE9E}
-html[data-theme="light"] .iso-svg .scr-back{fill:#B09872}
-html[data-theme="light"] .iso-svg .scr-stand{fill:#A98D66}
-html[data-theme="light"] .iso-svg .scr-glass{fill:#2F2519}
-html[data-theme="light"] .iso-svg .scr-glow{fill:#FFC168;opacity:.9}
-html[data-theme="light"] .iso-svg .chair-top{fill:#D49E63}
-html[data-theme="light"] .iso-svg .chair-l{fill:#B0783C}
-html[data-theme="light"] .iso-svg .chair-r{fill:#8B5B2A}
-html[data-theme="light"] .iso-svg .chair-leg{fill:#7C5228}
-html[data-theme="light"] .iso-svg .mug-top{fill:#FFF6E6}
-html[data-theme="light"] .iso-svg .mug{fill:#CFB58D}
-html[data-theme="light"] .iso-svg .paper{fill:#FFFCF4}
-html[data-theme="light"] .iso-svg .sofa-top{fill:#E3BE92}
-html[data-theme="light"] .iso-svg .sofa-l{fill:#C39862}
-html[data-theme="light"] .iso-svg .sofa-r{fill:#A57A47}
-html[data-theme="light"] .iso-svg .cushion{fill:#F4DDBC}
-html[data-theme="light"] .iso-svg .pouf-l{fill:#C79D6C}
-html[data-theme="light"] .iso-svg .pouf-r{fill:#A87C4C}
-html[data-theme="light"] .iso-svg .lamp-shade{fill:#F3DDB8;stroke:#C79A61;stroke-width:1.2}
-html[data-theme="light"] .iso-svg .lamp-glow{fill:#FFD79B;opacity:.3}
-html[data-theme="light"] .iso-svg .rug-ring{fill:none;stroke:#D9B78E;stroke-width:2.4;opacity:.9}
-html[data-theme="light"] .iso-svg .fshadow{fill:#6B3D14}
-html[data-theme="light"] .iso-svg .ao-r{fill:url(#gAO)}
-html[data-theme="light"] .iso-svg .ao-l{fill:url(#gAO2)}
-html[data-theme="light"] .iso-svg .lightpool{fill:url(#gPool)}
-
-html[data-theme="dark"] .iso-svg{ filter:saturate(.92) brightness(.96); }
-html[data-theme="dark"] .iso-svg .f-base{fill:#453224}
-html[data-theme="dark"] .iso-svg .f-plank-a{fill:#4E3A29}
-html[data-theme="dark"] .iso-svg .f-plank-b{fill:#463322}
-html[data-theme="dark"] .iso-svg .f-seam{stroke:#543E2B;stroke-width:1.1;opacity:.8}
-html[data-theme="dark"] .iso-svg .f-grain{stroke:#4E3826;stroke-width:1.2;opacity:.5}
-html[data-theme="dark"] .iso-svg .f-edge-l{fill:#33241A}
-html[data-theme="dark"] .iso-svg .f-edge-r{fill:#2A1D15}
-html[data-theme="dark"] .iso-svg .wall-top{fill:#5B4430}
-html[data-theme="dark"] .iso-svg .wall-in-r{fill:#57402C}
-html[data-theme="dark"] .iso-svg .wall-side-r{fill:#3E2D20}
-html[data-theme="dark"] .iso-svg .wall-in-l{fill:#5E4631}
-html[data-theme="dark"] .iso-svg .wall-side-l{fill:#422F21}
-html[data-theme="dark"] .iso-svg .wains{fill:#553F2C}
-html[data-theme="dark"] .iso-svg .batten{fill:#573F2C}
-html[data-theme="dark"] .iso-svg .trim{fill:#6E4E31}
-html[data-theme="dark"] .iso-svg .trim-2{fill:#5B4430}
-html[data-theme="dark"] .iso-svg .frame-wood{fill:#6B4B2E}
-html[data-theme="dark"] .iso-svg .frame-in{fill:#3C2C1F}
-html[data-theme="dark"] .iso-svg .frame-art{fill:#5E4529}
-html[data-theme="dark"] .iso-svg .shelf-in{fill:#38291C}
-html[data-theme="dark"] .iso-svg .shelf-board{fill:#523B26}
-html[data-theme="dark"] .iso-svg .sky{fill:#6E4C2A}
-html[data-theme="dark"] .iso-svg .sky-low{fill:#7E5730}
-html[data-theme="dark"] .iso-svg .sun{fill:#F0AE5F}
-html[data-theme="dark"] .iso-svg .book-1{fill:#8E5034}
-html[data-theme="dark"] .iso-svg .book-2{fill:#556B4C}
-html[data-theme="dark"] .iso-svg .book-3{fill:#98703A}
-html[data-theme="dark"] .iso-svg .book-4{fill:#6A5270}
-html[data-theme="dark"] .iso-svg .book-5{fill:#4E6A80}
-html[data-theme="dark"] .iso-svg .clock-ring{fill:none;stroke:#8A6136;stroke-width:1.8}
-html[data-theme="dark"] .iso-svg .clock-face{fill:#E9D8BE}
-html[data-theme="dark"] .iso-svg .clock-hand{stroke:#4A3320;stroke-width:1.5;stroke-linecap:round}
-html[data-theme="dark"] .iso-svg .hanger{stroke:#6E563A;stroke-width:1.2;fill:none}
-html[data-theme="dark"] .iso-svg .leaf-a{fill:#547240}
-html[data-theme="dark"] .iso-svg .leaf-b{fill:#40592F}
-html[data-theme="dark"] .iso-svg .rug-round{fill:#4B3726}
-html[data-theme="dark"] .iso-svg .rug-round-2{fill:#3F2E20}
-html[data-theme="dark"] .iso-svg .rug-cmd{fill:#4A3626}
-html[data-theme="dark"] .iso-svg .rug-cmd-2{fill:#3E2D1F}
-html[data-theme="dark"] .iso-svg .rug-meet{fill:#42301F}
-html[data-theme="dark"] .iso-svg .w-top{fill:#7E5836}
-html[data-theme="dark"] .iso-svg .w-left{fill:#68472C}
-html[data-theme="dark"] .iso-svg .w-right{fill:#513520}
-html[data-theme="dark"] .iso-svg .w-top-hi{fill:#84603A;opacity:.6}
-html[data-theme="dark"] .iso-svg .leg{fill:#3E2A18}
-html[data-theme="dark"] .iso-svg .pot-top{fill:#6E4A2C}
-html[data-theme="dark"] .iso-svg .pot-l{fill:#5B3B22}
-html[data-theme="dark"] .iso-svg .pot-r{fill:#472D19}
-html[data-theme="dark"] .iso-svg .scr-body{fill:#5A4633}
-html[data-theme="dark"] .iso-svg .scr-bezel{fill:#3C2E21}
-html[data-theme="dark"] .iso-svg .scr-back{fill:#31251A}
-html[data-theme="dark"] .iso-svg .scr-stand{fill:#4A3826}
-html[data-theme="dark"] .iso-svg .scr-glass{fill:#140F0A}
-html[data-theme="dark"] .iso-svg .scr-glow{fill:#FFB964;opacity:.92}
-html[data-theme="dark"] .iso-svg .chair-top{fill:#7A5533}
-html[data-theme="dark"] .iso-svg .chair-l{fill:#5A3C22}
-html[data-theme="dark"] .iso-svg .chair-r{fill:#472E19}
-html[data-theme="dark"] .iso-svg .chair-leg{fill:#3C2816}
-html[data-theme="dark"] .iso-svg .mug-top{fill:#CBB99B}
-html[data-theme="dark"] .iso-svg .mug{fill:#5E4A31}
-html[data-theme="dark"] .iso-svg .paper{fill:#E7D9C0}
-html[data-theme="dark"] .iso-svg .sofa-top{fill:#765235}
-html[data-theme="dark"] .iso-svg .sofa-l{fill:#563A23}
-html[data-theme="dark"] .iso-svg .sofa-r{fill:#452D1A}
-html[data-theme="dark"] .iso-svg .cushion{fill:#7C5B3C}
-html[data-theme="dark"] .iso-svg .pouf-l{fill:#5F4329}
-html[data-theme="dark"] .iso-svg .pouf-r{fill:#4B331E}
-html[data-theme="dark"] .iso-svg .lamp-shade{fill:#FFD79B;stroke:#8A6136;stroke-width:1.2}
-html[data-theme="dark"] .iso-svg .lamp-glow{fill:#FFC46B;opacity:.35}
-html[data-theme="dark"] .iso-svg .rug-ring{fill:none;stroke:#5C452E;stroke-width:2.4;opacity:.9}
-html[data-theme="dark"] .iso-svg .fshadow{fill:#000}
-html[data-theme="dark"] .iso-svg .ao-r,
-html[data-theme="dark"] .iso-svg .ao-l,
-html[data-theme="dark"] .iso-svg .lightpool{opacity:.55}
 
 /* ==========================================================================
    responsive
