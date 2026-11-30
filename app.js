@@ -19,13 +19,15 @@
   const POLL_HIDDEN = 15000;
   const MAX_MESSAGES = 240;
 
-  /* 3D 렌더링 오피스 이미지 위 % 좌표 (좌상단 0,0 / 우하단 100,100) */
+  /* 구글 본사 3D 오피스 이미지 위 % 좌표 (좌상단 0,0 / 우하단 100,100)
+     · command = 왼쪽 네이비 책상 zone, research = 가운데 민트 스탠딩 데스크 zone,
+       spare = 오른쪽 코랄 책상 zone, meet = 소파 라운지, lounge = 미니 카페 바 */
   const ROOMS = {
-    command:  { label: '김부장 자리',  icon: '👑', anchor: [44.5, 47.0] },
-    research: { label: '김과장 자리', icon: '🤖', anchor: [60.5, 51.0] },
-    spare:    { label: '김대리 자리', icon: '💼', anchor: [83.5, 55.5] },
-    meet:     { label: '대회의실',     icon: '🗣️', anchor: [32.5, 33.0] },
-    lounge:   { label: '라운지',       icon: '☕', anchor: [30.0, 68.0] },
+    command:  { label: '김부장 자리',  icon: '👑', anchor: [13.5, 53.0] },
+    research: { label: '김과장 자리', icon: '🤖', anchor: [51.0, 53.5] },
+    spare:    { label: '김대리 자리', icon: '💼', anchor: [77.0, 70.0] },
+    meet:     { label: '라운지',       icon: '🛋️', anchor: [61.0, 26.0] },
+    lounge:   { label: '카페 바',      icon: '☕', anchor: [86.0, 40.0] },
   };
 
   const STATUSES = {
@@ -37,9 +39,9 @@
   };
 
   const AGENTS = {
-    bori:    { name: '김부장',  av: '부', role: '메인 비서 · 지휘실',        home: 'command' },
-    popori:  { name: '김과장',  av: '과', role: '보조 비서 · 리서치',        home: 'research' },
-    pickle3: { name: '김대리',  av: '김', role: '에펨코리아 핫딜 · 2시간 브리핑', home: 'spare' },
+    bori:    { name: '김부장',  av: '부', img: 'assets/char-bujang.webp',  tone: '부장', role: '메인 비서 · 지휘실',        home: 'command' },
+    popori:  { name: '김과장',  av: '과', img: 'assets/char-gwajang.webp', tone: '과장', role: '보조 비서 · 리서치',        home: 'research' },
+    pickle3: { name: '김대리',  av: '김', img: 'assets/char-daeri.webp',   tone: '대리', role: '에펨코리아 핫딜 · 2시간 브리핑', home: 'spare' },
   };
 
   const TASK_STATUS = {
@@ -65,21 +67,26 @@
   const PART_ORDER = ['krstock', 'usstock', 'trial', 'quiz', 'schedule', 'research', 'hotdeal'];
 
   const BADGE_ANCHOR = {
-    /* 구역 라벨 — 각 자리·회의실·라운지 위쪽에 떠 있는 유리 핀 */
-    command:      [50.5, 23.0],
-    research:     [65.5, 30.0],
-    spare:        [83.5, 36.0],
-    meet:         [32.5, 33.0],
-    lounge:       [30.0, 68.0],
-    /* 업무 파트 — 오피스 앞쪽 빈 바닥의 2열 카드 */
-    krstock:      [68.0, 63.0],
-    usstock:      [84.0, 63.0],
-    trial:        [68.0, 73.0],
-    quiz:         [84.0, 73.0],
-    schedule:     [68.0, 83.0],
-    researchPart: [84.0, 83.0],
-    hotdeal:      [51.0, 83.0],
+    /* 구역 라벨 — 각 자리 책상 앞 유리 명패, 라운지·카페 위쪽 핀 */
+    command:      [24.0, 55.5],
+    research:     [62.5, 57.0],
+    spare:        [66.0, 76.0],
+    meet:         [61.0, 15.5],
+    lounge:       [86.0, 27.5],
   };
+
+  /* 업무 파트 배지 — 오피스 앞쪽 빈 목재 바닥의 격자. 파트 수가 늘어도 자동 배치 */
+  const PART_GRID = { cols: [20, 38, 56], rows: [76, 85, 94] };
+  function partAnchorAt(i, n) {
+    const per = PART_GRID.cols.length;
+    const row = Math.min(PART_GRID.rows.length - 1, Math.floor(i / per));
+    const idx = i % per;
+    const count = Math.min(per, n - row * per);
+    const pos = Math.min(per - 1, idx + (per - count) / 2);
+    const lo = Math.floor(pos), hi = Math.min(per - 1, Math.ceil(pos));
+    const x = lo === hi ? PART_GRID.cols[lo] : (PART_GRID.cols[lo] + PART_GRID.cols[hi]) / 2;
+    return [x, PART_GRID.rows[row]];
+  }
 
   const REPLY_POOL = {
     bori: [
@@ -813,58 +820,6 @@
     renderBoard();
   }
 
-  /* ---------------- rendering: characters ---------------- */
-  function charSVG(kind) {
-    const isB = kind === 'bori';
-    const isP = kind === 'popori';
-    const gid = `grad-${kind}`;
-    const c1 = isB ? '#FFE3A8' : isP ? '#B6F3E6' : '#D3E8FF';
-    const c2 = isB ? '#F3B45E' : isP ? '#45CBAA' : '#74B0F0';
-    const c3 = isB ? '#D08429' : isP ? '#1EA184' : '#3D74C6';
-    const belly = isB
-      ? `<circle cx="60" cy="92" r="15" fill="#FFF6E4" opacity=".95"/>
-         <text x="60" y="99" text-anchor="middle" font-size="20" font-weight="800" fill="#B96C22"
-               font-family="Pretendard, 'Apple SD Gothic Neo', sans-serif">ㅂ</text>`
-      : isP
-      ? `<circle cx="60" cy="92" r="15" fill="#F3FFFB" opacity=".92"/>
-         <path d="M60 84.5l2.7 5.6 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" fill="#25B394"/>`
-      : `<circle cx="60" cy="92" r="15" fill="#F4FAFF" opacity=".94"/>
-         <path d="M60 84l2.4 5 5.6.8-4 3.9.9 5.5-4.9-2.6-4.9 2.6.9-5.5-4-3.9 5.6-.8z" fill="#3D74C6"/>`;
-
-    const head = isB
-      ? `<path d="M60 32c-1-9 3-15 11-18 1 9-3 15-11 18z" fill="#8FC271"/>
-         <path d="M60 32c1-8-3-13-10-16 0 8 3 13 10 16z" fill="#6FA455"/>`
-      : isP
-      ? `<path d="M26 63a34 34 0 0 1 68 0" fill="none" stroke="#B7A6FF" stroke-width="6.5" stroke-linecap="round"/>
-         <rect x="19" y="56" width="12" height="20" rx="6" fill="#B7A6FF"/>
-         <rect x="89" y="56" width="12" height="20" rx="6" fill="#B7A6FF"/>
-         <path d="M60 30l2 4.4 4.8.5-3.6 3.2.9 4.7-4.1-2.4-4.1 2.4.9-4.7-3.6-3.2 4.8-.5z" fill="#FFE08A"/>`
-      : `<path d="M60 33c0-9 5-15 13-17-1 10-5 15-13 17z" fill="#8FBEF0"/>
-         <path d="M60 33c0-8-4-13-11-15 1 9 4 13 11 15z" fill="#5E97DA"/>
-         <circle cx="60" cy="30" r="3.4" fill="#F4FAFF"/>`;
-
-    return `<svg class="ch" viewBox="0 0 120 124" aria-hidden="true">
-      <defs>
-        <linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="${c1}"/>
-          <stop offset="55%" stop-color="${c2}"/>
-          <stop offset="100%" stop-color="${c3}"/>
-        </linearGradient>
-      </defs>
-      <ellipse cx="60" cy="113" rx="24" ry="4.6" fill="#7A4A1E" opacity=".16"/>
-      <path d="M60 30c21 0 36 15 36 37v13c0 17-15 29-36 29S24 97 24 80V67c0-22 15-37 36-37z"
-            fill="url(#${gid})"/>
-      <ellipse cx="43" cy="53" rx="9" ry="6" fill="#fff" opacity=".3"/>
-      ${head}
-      ${belly}
-      <ellipse class="eye" cx="49" cy="65" rx="4.4" ry="5.4" fill="#3B2A18"/>
-      <ellipse class="eye" cx="71" cy="65" rx="4.4" ry="5.4" fill="#3B2A18"/>
-      <ellipse cx="37" cy="74" rx="6" ry="3.4" fill="#FF9F93" opacity=".55"/>
-      <ellipse cx="83" cy="74" rx="6" ry="3.4" fill="#FF9F93" opacity=".55"/>
-      <path d="M55 76q5 5 10 0" fill="none" stroke="#3B2A18" stroke-width="2.6" stroke-linecap="round"/>
-    </svg>`;
-  }
-
   /* ---------------- rendering: scene ---------------- */
   function renderScene() {
     const layer = $('#isoLayer');
@@ -874,8 +829,9 @@
     // 파트 배지 — 좁은 화면에서는 아래쪽 도크에 모아 겹치지 않게 보여줍니다
     const dock = document.createElement('div');
     dock.className = 'part-dock';
-    for (const part of sortParts(state.parts)) {
-      const a = (part.id === 'research' ? BADGE_ANCHOR.researchPart : BADGE_ANCHOR[part.id]) || [50, 50];
+    const sortedParts = sortParts(state.parts);
+    sortedParts.forEach((part, pi) => {
+      const a = partAnchorAt(pi, sortedParts.length);
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'part-badge';
@@ -890,7 +846,7 @@
         + `<span class="pb-short">${escapeHtml(short)}</span><i class="pb-dot"></i>`;
       btn.addEventListener('click', (e) => { e.stopPropagation(); openPartSheet(part.id); });
       dock.appendChild(btn);
-    }
+    });
     layer.appendChild(dock);
     // 방 배지
     for (const [rid, room] of Object.entries(ROOMS)) {
@@ -926,9 +882,18 @@
         el.style.setProperty('--y', `${base[1]}%`);
         const s = state.agents[id] || {};
         const st = STATUSES[s.status] || STATUSES.waiting;
+        el.dataset.status = s.status || 'waiting';
         el.setAttribute('aria-label', `${AGENTS[id].name} · ${st.label} · ${s.line || ''}`);
         el.title = `${AGENTS[id].name} · ${st.label}${s.line ? ' · ' + s.line : ''}`;
-        el.innerHTML = `${charSVG(id)}<span class="nametag">${AGENTS[id].name}</span>`;
+        el.innerHTML = `
+          <span class="av-pin">
+            <span class="av-ring">
+              <img class="av-img" src="${AGENTS[id].img}" alt="${AGENTS[id].name} 3D 캐릭터" loading="lazy" decoding="async" />
+            </span>
+            <i class="av-tail" aria-hidden="true"></i>
+            <i class="av-status" aria-hidden="true"></i>
+          </span>
+          <span class="nametag">${AGENTS[id].name}</span>`;
         el.addEventListener('click', (e) => { e.stopPropagation(); openAgentSheet(id); });
         layer.appendChild(el);
       });
@@ -988,17 +953,19 @@
         const isUser = m.from === 'user';
         const a = AGENTS[m.from];
         const name = isUser ? '대표님' : (a ? a.name : m.from);
-        const av = isUser ? '대' : (a ? a.av : '·');
+        const av = isUser
+          ? '<span class="msg-av is-user" aria-hidden="true">대</span>'
+          : (a ? `<span class="msg-av is-char" aria-hidden="true"><img src="${a.img}" alt="" loading="lazy" decoding="async" /></span>` : '<span class="msg-av" aria-hidden="true">·</span>');
         div.innerHTML = `
-          <div class="msg-av" aria-hidden="true">${av}</div>
-          <div class="msg-body">
-            <div class="msg-meta">
-              <span>${name}</span>
-              ${m.demo ? '<span class="msg-tag">데모 자동응답</span>' : ''}
-              <span>${fmtTime(m.at)}</span>
-            </div>
-            <div class="msg-text">${fmtText(m.text)}</div>
-          </div>`;
+            ${av}
+            <div class="msg-body">
+              <div class="msg-meta">
+                <span>${name}</span>
+                ${m.demo ? '<span class="msg-tag">데모 자동응답</span>' : ''}
+                <span>${fmtTime(m.at)}</span>
+              </div>
+              <div class="msg-text">${fmtText(m.text)}</div>
+            </div>`;
       }
       box.appendChild(div);
     }
@@ -1041,7 +1008,7 @@
         el.className = 'task' + (t.status === 'done' ? ' is-done' : '');
         el.innerHTML = `
           <div class="task-top">
-            <span class="pill owner-${t.owner}">${a.name}</span>
+            <span class="pill owner-${t.owner}"><img src="${a.img}" alt="" loading="lazy" decoding="async" />${a.name}</span>
             <button type="button" class="pill st-${t.status}" data-act="cycle" title="눌러서 상태 변경">${st.label}</button>
             ${part ? `<span class="pill part-chip">${escapeHtml(part.icon)} ${escapeHtml(part.name)}</span>` : ''}
             ${t.due ? `<span class="task-due">⏱ ${escapeHtml(t.due)}</span>` : '<span class="task-due"></span>'}
@@ -1359,7 +1326,7 @@
     const st = STATUSES[s.status] || STATUSES.waiting;
     const room = ROOMS[s.room] || ROOMS.command;
     openSheet(`
-      <h3>${charSVG(id).replace('<svg class="ch"', '<svg class="ch sheet-ch"')}${a.name}
+      <h3><img class="sheet-av" src="${a.img}" alt="${a.name} 3D 캐릭터" />${a.name}
         <span class="sub" style="margin:0">${a.role}</span></h3>
       <p class="sub">지금 <b>${st.icon} ${st.label}</b> · ${room.icon} ${room.label}</p>
 
