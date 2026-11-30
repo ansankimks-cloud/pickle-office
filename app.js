@@ -21,7 +21,7 @@
 
   /* 3D 렌더링 오피스 이미지 위 % 좌표 (좌상단 0,0 / 우하단 100,100) */
   const ROOMS = {
-    command:  { label: '보리 자리',    icon: '👑', anchor: [44.5, 47.0] },
+    command:  { label: '김부장 자리',  icon: '👑', anchor: [44.5, 47.0] },
     research: { label: '뽀리 자리',    icon: '🤖', anchor: [60.5, 51.0] },
     spare:    { label: '김대리 자리', icon: '💼', anchor: [83.5, 55.5] },
     meet:     { label: '대회의실',     icon: '🗣️', anchor: [32.5, 33.0] },
@@ -37,7 +37,7 @@
   };
 
   const AGENTS = {
-    bori:    { name: '보리',    av: '보', role: '메인 비서 · 지휘실',        home: 'command' },
+    bori:    { name: '김부장',  av: '부', role: '메인 비서 · 지휘실',        home: 'command' },
     popori:  { name: '뽀리',    av: '뽀', role: '보조 비서 · 리서치',        home: 'research' },
     pickle3: { name: '김대리',  av: '김', role: '세 번째 피클 · 첫 업무 배정 대기', home: 'spare' },
   };
@@ -128,7 +128,7 @@
   const STOCK_FILTERS = [
     { id: 'all', label: '전체' },
     { id: 'KR', label: '🇰🇷 국장', who: '뽀리' },
-    { id: 'US', label: '🇺🇸 미장', who: '보리' },
+    { id: 'US', label: '🇺🇸 미장', who: '김부장' },
   ];
   const SESSION_TONE = { '장전': 'pre', '초반수급': 'early', '장중': 'mid', '마감': 'close' };
 
@@ -169,7 +169,7 @@
       },
       {
         id: 'us-open',
-        market: 'US', session: '장전', author: '보리',
+        market: 'US', session: '장전', author: '김부장',
         title: '미장 프리마켓 — 엔비디아·코히런트 모멘텀',
         summary: '나스닥·S&P 선물과 미국 10년물 금리를 먼저 확인하고, 프리마켓에서 거래량이 붙는 AI·광통신 쪽 특징주를 정리했습니다.',
         updatedAt: t - 30 * min,
@@ -202,7 +202,7 @@
       {
         id: 'us-news-sample',
         market: 'US',
-        author: '보리',
+        author: '김부장',
         category: '반도체·AI',
         title: 'AI 인프라 사이클 — 엔비디아·광통신(COHR·LITE)에서 무엇을 볼까',
         lead: 'AI 데이터센터 투자가 GPU를 넘어 광모듈·전력·냉각으로 번지는 구간입니다. 엔비디아 실적과 광통신주를 같은 사이클로 묶어 보되, 확인할 지표와 시점을 나눠 봐야 합니다.',
@@ -251,7 +251,7 @@
       {
         id: 'macro-news-sample',
         market: 'MACRO',
-        author: '보리',
+        author: '김부장',
         category: '매크로·금리',
         title: '금리·정책·수급이 한 주에 겹친다 — 10년물 4.85%와 11-30·12월 이벤트',
         lead: '미 10년물이 4%대 후반에 머문 가운데 다음 주는 국내 시장안정 회의(11-30)와 미국 통화정책 일정이 겹칩니다. 지수보다 할인율·환율·수급 세 축으로 보는 게 안전합니다.',
@@ -290,7 +290,7 @@
           id: 'krstock', icon: '📈', name: '국장 전담', short: '국장', owner: 'popori',
           status: 'working', badge: '📈 국장 전담',
           head: '평일 3타임 브리핑 · 라운지 07:00·20:00',
-          note: '토스증권 기준 국내 주식 전 업종 수급·단타 브리핑(평일 3회)과 매일 07:00·20:00 국장 중요 이슈를 라운지에 게시합니다. 미장은 보리 담당입니다.',
+          note: '토스증권 기준 국내 주식 전 업종 수급·단타 브리핑(평일 3회)과 매일 07:00·20:00 국장 중요 이슈를 라운지에 게시합니다. 미장은 김부장 담당입니다.',
           reports: [
             { at: t - 90 * min, text: '국장 전담 확정 — 평일 08:45·09:30·14:40 수급·단타 브리핑' },
             { at: t - 90 * min, text: '매일 07:00·20:00 라운지 국장 이슈 정리 루틴 등록' },
@@ -892,7 +892,7 @@
   /* ---------------- rendering: chat ---------------- */
   function fmtText(t) {
     return escapeHtml(t)
-      .replace(/@(김 ?대리|새 피클|보리|뽀리|전체)/g, '<span class="men">@$1</span>')
+      .replace(/@(김 ?부장|김 ?대리|새 피클|보리|뽀리|전체)/g, '<span class="men">@$1</span>')
       .replace(/\n/g, '<br>');
   }
 
@@ -1038,7 +1038,7 @@
   function stockCardHtml(s) {
     const picks = Array.isArray(s.picks) ? s.picks : [];
     const who = s.author === '뽀리' || s.author === 'popori' ? 'popori' : 'bori';
-    const whoLabel = s.author || (who === 'popori' ? '뽀리' : '보리');
+    const whoLabel = s.author || (who === 'popori' ? '뽀리' : '김부장');
     const market = s.market === 'US' ? '🇺🇸 미장' : '🇰🇷 국장';
     const tone = SESSION_TONE[s.session] || 'mid';
     const pickHtml = picks.map((p) => {
@@ -1102,7 +1102,7 @@
   function newsCardHtml(n) {
     const meta = NEWS_MARKET[n.market] || NEWS_MARKET.KR;
     const who = n.author === '뽀리' || n.author === 'popori' ? 'popori' : 'bori';
-    const whoLabel = n.author || (who === 'popori' ? '뽀리' : '보리');
+    const whoLabel = n.author || (who === 'popori' ? '뽀리' : '김부장');
     const tickers = (Array.isArray(n.tickers) ? n.tickers : []).filter(Boolean);
     const sources = (Array.isArray(n.sources) ? n.sources : []).filter((s) => s && s.url);
     return `<article class="news-card" data-market="${meta.key}">
@@ -1194,7 +1194,7 @@
 
     const targets = [];
     const toAll = /@전체/.test(text);
-    if (toAll || /@보리/.test(text)) targets.push('bori');
+    if (toAll || /@(김 ?부장|보리)/.test(text)) targets.push('bori');
     if (toAll || /@뽀리/.test(text)) targets.push('popori');
     if (toAll || /@(김 ?대리|새 ?피클|피클 ?3)/.test(text)) targets.push('pickle3');
     if (!targets.length) targets.push('bori');
