@@ -702,6 +702,7 @@ button.pill{ cursor:pointer; }
 }
 .stock-card[data-market="KR"]{ border-left:3px solid rgba(227,155,75,.65); }
 .stock-card[data-market="US"]{ border-left:3px solid rgba(169,156,255,.7); }
+.stock-card[data-market="PICK"]{ border-left:3px solid rgba(226,116,84,.72); }
 .sc-top{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:7px; }
 .sc-session,
 .sc-author{ font-size:9.5px; font-weight:800; padding:2.5px 8px; border-radius:999px; border:1px solid transparent; }
@@ -709,11 +710,15 @@ button.pill{ cursor:pointer; }
 .sc-session[data-tone="early"]{ color:#1F8F76; background:rgba(63,195,165,.15); border-color:rgba(63,195,165,.3); }
 .sc-session[data-tone="mid"]{ color:#4E6BAA; background:rgba(120,150,220,.14); border-color:rgba(120,150,220,.28); }
 .sc-session[data-tone="close"]{ color:#8A6B8E; background:rgba(160,120,180,.14); border-color:rgba(160,120,180,.28); }
+.sc-session[data-tone="pick"]{ color:#B4453A; background:rgba(226,116,84,.15); border-color:rgba(226,116,84,.3); }
 .sc-author.bori{ color:#A86E29; background:rgba(227,155,75,.14); border-color:rgba(227,155,75,.28); }
 .sc-author.popori{ color:#1F8F76; background:rgba(63,195,165,.14); border-color:rgba(63,195,165,.28); }
+.sc-author.pickle3{ color:#2C5FA8; background:rgba(111,169,236,.15); border-color:rgba(111,169,236,.3); }
 html[data-theme="dark"] .sc-session,
 html[data-theme="dark"] .sc-author.bori{ color:#F5C489; }
 html[data-theme="dark"] .sc-author.popori{ color:#8FE8D3; }
+html[data-theme="dark"] .sc-session[data-tone="pick"]{ color:#FFB49A; }
+html[data-theme="dark"] .sc-author.pickle3{ color:#9CC8F5; }
 .sc-market{ font-size:10px; font-weight:800; color:var(--text-2); }
 .sc-time{ margin-left:auto; font-size:10px; color:var(--muted); font-variant-numeric:tabular-nums; }
 .sc-title{ margin:0 0 4px; font-size:13px; font-weight:800; line-height:1.35; }
@@ -734,6 +739,13 @@ html[data-theme="dark"] .sc-author.popori{ color:#8FE8D3; }
 }
 .pick-link:hover{ border-color:rgba(227,155,75,.5); color:#A86E29; }
 html[data-theme="dark"] .pick-link:hover{ color:#F5C489; }
+.sc-sources{ display:flex; gap:5px; flex-wrap:wrap; margin-top:9px; }
+.sc-source{
+  font-size:10px; font-weight:800; padding:4px 9px; border-radius:999px;
+  border:1px solid var(--line-2); color:var(--text-2); text-decoration:none; background:var(--panel-2);
+}
+.sc-source:hover{ border-color:rgba(226,116,84,.5); color:#B4453A; }
+html[data-theme="dark"] .sc-source:hover{ color:#FFB49A; }
 .stock-empty{ text-align:center; color:var(--muted); font-size:12px; padding:26px 10px; }
 
 /* ---------- 뉴스 상세 브리핑 ---------- */
@@ -788,50 +800,6 @@ html[data-theme="dark"] .nc-market[data-market="us"]{ color:#C6BDFF; }
 html[data-theme="dark"] .nc-market[data-market="macro"],
 html[data-theme="dark"] .nc-author.popori{ color:#8FE8D3; }
 html[data-theme="dark"] .nc-source:hover{ color:#F5C489; }
-
-/* ---------- 🔥 핫딜 ---------- */
-.hotdeal-head{ padding:10px 14px 10px; border-bottom:1px solid var(--line); display:flex; flex-direction:column; gap:8px; }
-.hotdeal-head .muted{ margin:0; font-size:11px; line-height:1.5; }
-.hotdeal-filter{ display:flex; gap:6px; flex-wrap:wrap; }
-.hotdeal-list{
-  flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain;
-  padding:12px 14px 16px; display:flex; flex-direction:column; gap:10px;
-  scrollbar-width:thin;
-}
-.hotdeal-list::-webkit-scrollbar{ width:7px; }
-.hotdeal-list::-webkit-scrollbar-thumb{ background:var(--line-2); border-radius:9px; }
-.hotdeal-card{
-  border:1px solid var(--line); border-radius:16px; background:var(--panel-2);
-  padding:11px 12px 12px; box-shadow:var(--shadow-sm); border-left:3px solid rgba(227,155,75,.55);
-}
-.hotdeal-card[data-popular="1"]{ border-left-color:rgba(226,116,84,.8); }
-.hd-top{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:7px; }
-.hd-store, .hd-cat, .hd-hot, .hd-author{
-  font-size:9.5px; font-weight:800; padding:2.5px 8px; border-radius:999px; border:1px solid transparent;
-}
-.hd-store{ color:#4E6BAA; background:rgba(120,150,220,.14); border-color:rgba(120,150,220,.28); }
-.hd-cat{ color:var(--text-2); background:var(--panel); border-color:var(--line); }
-.hd-hot{ color:#B4453A; background:rgba(226,116,84,.14); border-color:rgba(226,116,84,.3); }
-.hd-author.pickle3{ color:#2C5FA8; background:rgba(111,169,236,.14); border-color:rgba(111,169,236,.3); }
-html[data-theme="dark"] .hd-store{ color:#C6BDFF; }
-html[data-theme="dark"] .hd-hot{ color:#FFB49A; }
-html[data-theme="dark"] .hd-author.pickle3{ color:#9CC8F5; }
-.hd-time{ margin-left:auto; font-size:10px; color:var(--muted); font-variant-numeric:tabular-nums; }
-.hd-title{ margin:0 0 6px; font-size:13px; font-weight:800; line-height:1.35; }
-.hd-price{ display:flex; align-items:baseline; gap:7px; flex-wrap:wrap; margin-bottom:6px; }
-.hd-price b{ font-size:14px; font-weight:800; color:#B4453A; font-variant-numeric:tabular-nums; }
-html[data-theme="dark"] .hd-price b{ color:#FFB49A; }
-.hd-ship{ font-size:10px; font-weight:700; color:var(--muted); }
-.hd-summary{ margin:0 0 9px; font-size:11px; line-height:1.55; color:var(--text-2); }
-.hd-bottom{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-.hd-stats{ font-size:10px; font-weight:800; color:var(--text-2); }
-.hd-link{
-  margin-left:auto; font-size:10px; font-weight:800; padding:4px 9px; border-radius:999px;
-  border:1px solid var(--line-2); color:var(--text-2); text-decoration:none; background:var(--panel-2);
-}
-.hd-link:hover{ border-color:rgba(227,155,75,.5); color:#A86E29; }
-html[data-theme="dark"] .hd-link:hover{ color:#F5C489; }
-.hotdeal-empty{ text-align:center; color:var(--muted); font-size:12px; padding:26px 10px; }
 
 /* ---------- bottom nav ---------- */
 .bottom-nav{ display:none; }
@@ -968,7 +936,7 @@ html[data-theme="dark"] .toast{ background:#F7E6CE; color:#2A1E15; }
 
   .bottom-nav{
     position:fixed; left:0; right:0; bottom:0; z-index:60;
-    display:grid; grid-template-columns:repeat(7,1fr); gap:2px;
+    display:grid; grid-template-columns:repeat(6,1fr); gap:2px;
     padding:6px 6px calc(6px + var(--safe-b));
     background:var(--topbar);
     backdrop-filter:blur(18px) saturate(140%);
@@ -989,26 +957,22 @@ html[data-theme="dark"] .toast{ background:#F7E6CE; color:#2A1E15; }
   body[data-view="board"] .col-main,
   body[data-view="parts"] .col-main,
   body[data-view="stocks"] .col-main,
-  body[data-view="news"] .col-main,
-  body[data-view="hotdeals"] .col-main{ display:none; }
+  body[data-view="news"] .col-main{ display:none; }
   body[data-view="chat"] .side-pane,
   body[data-view="board"] .side-pane,
   body[data-view="parts"] .side-pane,
   body[data-view="stocks"] .side-pane,
-  body[data-view="news"] .side-pane,
-  body[data-view="hotdeals"] .side-pane{ display:flex; height:calc(100dvh - 132px - var(--safe-b)); min-height:0; margin-top:0; position:static; }
+  body[data-view="news"] .side-pane{ display:flex; height:calc(100dvh - 132px - var(--safe-b)); min-height:0; margin-top:0; position:static; }
   body[data-view="chat"] .tab-panel[data-panel="chat"],
   body[data-view="board"] .tab-panel[data-panel="board"],
   body[data-view="parts"] .tab-panel[data-panel="parts"],
   body[data-view="stocks"] .tab-panel[data-panel="stocks"],
-  body[data-view="news"] .tab-panel[data-panel="news"],
-  body[data-view="hotdeals"] .tab-panel[data-panel="hotdeals"]{ display:flex; }
+  body[data-view="news"] .tab-panel[data-panel="news"]{ display:flex; }
   body[data-view="chat"] .tab-panel:not([data-panel="chat"]),
   body[data-view="board"] .tab-panel:not([data-panel="board"]),
   body[data-view="parts"] .tab-panel:not([data-panel="parts"]),
   body[data-view="stocks"] .tab-panel:not([data-panel="stocks"]),
-  body[data-view="news"] .tab-panel:not([data-panel="news"]),
-  body[data-view="hotdeals"] .tab-panel:not([data-panel="hotdeals"]){ display:none; }
+  body[data-view="news"] .tab-panel:not([data-panel="news"]){ display:none; }
   .tabs{ display:none; }
   .clock{ display:none; }
   .brand-text h1{ font-size:15.5px; }
@@ -1019,9 +983,6 @@ html[data-theme="dark"] .toast{ background:#F7E6CE; color:#2A1E15; }
   .iso-agent .nametag{ font-size:8px; padding:0 5px; }
   .news-list{ padding:10px; }
   .news-card{ padding:11px 12px 12px; }
-  .hotdeal-list{ padding:10px; }
-  .hotdeal-card{ padding:11px 12px 12px; }
-  .hd-title{ font-size:13px; }
   .nc-title{ font-size:13px; }
   .nc-body{ font-size:11.5px; }
 }

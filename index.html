@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>피클 합동 비서실</title>
-<meta name="description" content="구글 본사 느낌의 3D 오피스에서 김부장·김과장·김대리 3인이 함께 일하는 합동 비서실 — 7개 파트, 국장·미장 브리핑, 뉴스 상세 브리핑, 🔥 핫딜 브리핑, 실시간 채팅, 정기 루틴" />
+<meta name="description" content="구글 본사 느낌의 3D 오피스에서 김부장·김과장·김대리 3인이 함께 일하는 합동 비서실 — 7개 파트, 국장·미장 브리핑, 국장 호재 예비상승 후보, 뉴스 상세 브리핑, 실시간 채팅, 정기 루틴" />
 <meta name="theme-color" content="#F7F9FA" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -15,7 +15,7 @@
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="icon.svg" />
-<link rel="stylesheet" href="style.css?v=24" />
+<link rel="stylesheet" href="style.css?v=25" />
 </head>
 <body data-view="office">
 
@@ -106,17 +106,13 @@
       <button class="tab" data-tab="parts" role="tab" aria-selected="false">
         <span class="tab-ico">🗂️</span>파트
       </button>
-      <button class="tab" data-tab="stocks" role="tab" aria-selected="false" title="국장·미장 실시간 수급·브리핑">
+      <button class="tab" data-tab="stocks" role="tab" aria-selected="false" title="국장·미장 수급 브리핑 · 국장 호재 예비상승 후보">
         <span class="tab-ico">📈</span>국장·미장
         <span class="tab-count" id="stockCount">0</span>
       </button>
       <button class="tab" data-tab="news" role="tab" aria-selected="false" title="국장·미장·매크로 상세 뉴스 브리핑">
         <span class="tab-ico">📰</span>뉴스
         <span class="tab-count" id="newsCount">0</span>
-      </button>
-      <button class="tab" data-tab="hotdeals" role="tab" aria-selected="false" title="에펨코리아 핫딜 2시간 브리핑">
-        <span class="tab-ico">🔥</span>핫딜
-        <span class="tab-count" id="hotdealCount">0</span>
       </button>
     </div>
 
@@ -212,11 +208,12 @@
     <!-- 국장·미장 브리핑 -->
     <div class="tab-panel" data-panel="stocks">
       <div class="stock-head">
-        <p class="muted">국장은 김과장, 미장은 김부장이 수급과 단타 재료를 정리해 올립니다. 시세·수급은 바로가기에서 실시간으로 확인하세요.</p>
+        <p class="muted">국장 수급·단타는 김과장, 미장은 김부장, 예비상승 후보는 김대리(직전 1~3일 호재)가 정리합니다. 시세·수급은 바로가기에서 실시간으로 확인하세요.</p>
         <div class="stock-filter" id="stockFilter" role="group" aria-label="시장 필터">
           <button type="button" class="fchip is-active" data-sfilter="all">전체</button>
-          <button type="button" class="fchip" data-sfilter="KR">🇰🇷 국장 <span>김과장</span></button>
+          <button type="button" class="fchip" data-sfilter="KR">🇰🇷 국장 수급 <span>김과장</span></button>
           <button type="button" class="fchip" data-sfilter="US">🇺🇸 미장 <span>김부장</span></button>
+          <button type="button" class="fchip" data-sfilter="PICK">📈 예비상승 <span>김대리</span></button>
         </div>
       </div>
       <div class="stock-list" id="stockList"></div>
@@ -235,18 +232,6 @@
       </div>
       <div class="news-list" id="newsList"></div>
     </div>
-
-    <!-- 🔥 핫딜 -->
-    <div class="tab-panel" data-panel="hotdeals">
-      <div class="hotdeal-head">
-        <p class="muted">김대리가 에펨코리아 핫딜 게시판의 인기 딜을 2시간 간격으로 정리해 올립니다. 가격·배송비·추천·댓글 반응을 보고 고르세요.</p>
-        <div class="hotdeal-filter" id="hotdealFilter" role="group" aria-label="핫딜 필터">
-          <button type="button" class="fchip is-active" data-hfilter="all">전체</button>
-          <button type="button" class="fchip" data-hfilter="hot">🔥 인기</button>
-        </div>
-      </div>
-      <div class="hotdeal-list" id="hotdealList"></div>
-    </div>
   </section>
 
 </main>
@@ -255,7 +240,6 @@
   <button type="button" class="nav-btn is-active" data-view="office"><span>🏢</span>본부</button>
   <button type="button" class="nav-btn" data-view="stocks"><span>📈</span>증시</button>
   <button type="button" class="nav-btn" data-view="news"><span>📰</span>뉴스</button>
-  <button type="button" class="nav-btn" data-view="hotdeals"><span>🔥</span>핫딜</button>
   <button type="button" class="nav-btn" data-view="chat"><span>💬</span>채팅</button>
   <button type="button" class="nav-btn" data-view="board"><span>📋</span>업무</button>
   <button type="button" class="nav-btn" data-view="parts"><span>🗂️</span>파트</button>
@@ -329,6 +313,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=24"></script>
+<script src="app.js?v=25"></script>
 </body>
 </html>

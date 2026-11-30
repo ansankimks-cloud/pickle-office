@@ -8,7 +8,7 @@
   'use strict';
 
   /* ---------------- constants ---------------- */
-  const LS_STATE = 'pickle-office/state/v2';
+  const LS_STATE = 'pickle-office/state/v3';
   const LS_DB = 'pickle-office/db';
   const LS_THEME = 'pickle-office/theme';
   const LS_AUTOREPLY = 'pickle-office/autoreply';
@@ -41,7 +41,7 @@
   const AGENTS = {
     bori:    { name: '김부장',  av: '부', img: 'assets/char-bujang.webp',  tone: '부장', role: '메인 비서 · 지휘실',        home: 'command' },
     popori:  { name: '김과장',  av: '과', img: 'assets/char-gwajang.webp', tone: '과장', role: '보조 비서 · 리서치',        home: 'research' },
-    pickle3: { name: '김대리',  av: '김', img: 'assets/char-daeri.webp',   tone: '대리', role: '에펨코리아 핫딜 · 2시간 브리핑', home: 'spare' },
+    pickle3: { name: '김대리',  av: '김', img: 'assets/char-daeri.webp',   tone: '대리', role: '국장 호재 · 예비 상승 후보', home: 'spare' },
   };
 
   const TASK_STATUS = {
@@ -60,11 +60,11 @@
   /* 오피스 맵 배지 위치 (%) — 3D 씬 좌표에서 계산된 값 */
   /* 좁은 화면에서 쓸 짧은 이름 */
   const SHORT_NAME = {
-    usstock: '미장', krstock: '국장', trial: '체험', quiz: '퀴즈', schedule: '일정', research: '리서치', hotdeal: '핫딜',
+    usstock: '미장', krstock: '국장', trial: '체험', quiz: '퀴즈', schedule: '일정', research: '리서치', prech: '예비상승',
   };
 
   /* 파트 표시 순서 — DB 키 순서와 상관없이 항상 같은 순서로 보이게 */
-  const PART_ORDER = ['krstock', 'usstock', 'trial', 'quiz', 'schedule', 'research', 'hotdeal'];
+  const PART_ORDER = ['krstock', 'usstock', 'prech', 'trial', 'quiz', 'schedule', 'research'];
 
   const BADGE_ANCHOR = {
     /* 구역 라벨 — 각 자리 책상 앞 유리 명패, 라운지·카페 위쪽 핀 */
@@ -102,10 +102,10 @@
       '조사해서 한눈에 보이게 정리해 둘게요!',
     ],
     pickle3: [
-      '안녕하세요, 새로 합류한 김대리예요. 첫 업무 기다리고 있어요!',
-      '자리 정리해 두었어요. 어떤 일부터 맡길까요?',
-      '네! 배운 대로 차근차근 해 볼게요.',
-      '맡겨 주시면 바로 시작할게요.',
+      '네, 직전 1~3일 호재 기사부터 훑어볼게요.',
+      '수주·공시·일정 재료가 있는 종목만 골라 예비 상승 후보로 올릴게요.',
+      '김과장 수급 쪽이랑 교차 확인해서 정리해 둘게요.',
+      '토스에서 정상 거래되는 종목 위주로 추려 볼게요.',
     ],
   };
 
@@ -137,8 +137,10 @@
     { id: 'all', label: '전체' },
     { id: 'KR', label: '🇰🇷 국장', who: '김과장' },
     { id: 'US', label: '🇺🇸 미장', who: '김부장' },
+    { id: 'PICK', label: '📈 예비상승', who: '김대리' },
   ];
-  const SESSION_TONE = { '장전': 'pre', '초반수급': 'early', '장중': 'mid', '마감': 'close' };
+  const STOCK_MARKET_LABEL = { KR: '🇰🇷 국장', US: '🇺🇸 미장', PICK: '📈 예비상승' };
+  const SESSION_TONE = { '장전': 'pre', '초반수급': 'early', '장중': 'mid', '마감': 'close', '발굴 기준': 'pick' };
 
   function stockLinks(p) {
     const l = p.links || {};
@@ -149,7 +151,9 @@
       : `https://tossinvest.com/stocks/A${t}/order`);
     const naver = l.naver || (!isUS && t ? `https://finance.naver.com/item/main.naver?code=${t}` : '');
     const tv = l.tradingview || (t ? `https://www.tradingview.com/symbols/${isUS ? encodeURIComponent(t) : 'KRX-' + t}/` : '');
-    return [['토스증권', toss], ['네이버증권', naver], ['TradingView', tv]].filter((x) => x[1]);
+    const out = [['토스증권', toss], ['네이버증권', naver], ['TradingView', tv]];
+    if (l.dart) out.push(['DART 공시', l.dart]);
+    return out.filter((x) => x[1]);
   }
 
   function defaultStocks(t) {
@@ -193,6 +197,52 @@
             catalyst: '재료: 800G·1.6T 광모듈 수요', links: {},
           },
         ],
+      },
+      {
+        id: 'pick-guide-20261130',
+        market: 'PICK',
+        session: '발굴 기준',
+        author: '김대리',
+        title: '국장 호재 예비 상승 후보 — 발굴 기준과 표기 예시',
+        summary: '핫딜 정리는 중단했습니다. 이제 직전 1~3일 호재 기사(수주·공시·정책·일정·실적)가 있는 국장 종목만 예비 상승 후보로 올립니다. 토스증권에서 정상 거래되는 종목 위주로 고르고, 김과장의 실시간 수급·단타 후보와 교차 확인한 뒤 게시합니다. 아래 3건은 표기 형식 예시이고, 실제 후보는 스캔 시간대가 정해지는 대로 올립니다.',
+        picks: [
+          {
+            ticker: '004990', name: '롯데지주',
+            rows: [
+              ['호재', '11-30 SK증권 「바이오 자회사(롯데바이오로직스) 2027년 턴어라운드」 매수 의견 유지 + 배당·자사주 소각'],
+              ['일정', '연말 배당 기준일 전후 — 배당수익률 약 5.8% 수준(증권사 리포트 기준)'],
+              ['수급', '대형주 변동성 장세에서 제약·바이오·저PBR 방어 수급 유입 여부'],
+              ['확인', '공시 원문(자사주 처분·소각)과 배당 결정 공시일 — 리포트만으로는 부족'],
+            ],
+            links: { dart: 'https://dart.fss.or.kr/' },
+          },
+          {
+            ticker: '000660', name: 'SK하이닉스',
+            rows: [
+              ['호재', '11-30 3분기 배당 기준일(주당 2만원) · 미국 ADR +7.38% 강세'],
+              ['일정', '배당락 이후 12월 초 수급 공백 — 배당 매수 물량이 빠지는 구간'],
+              ['수급', '11월 외국인 집중 매도 종목 → 순매수 전환 지속 여부'],
+              ['확인', '김과장 09:25 브리핑과 교차 확인(거래대금 1위 유지 여부)'],
+            ],
+            links: { dart: 'https://dart.fss.or.kr/' },
+          },
+          {
+            ticker: '069540', name: '빛과전자',
+            rows: [
+              ['호재', '10-27 미국 광통신 부품사 H사 25Gbps 파장가변 SFP 초도 양산 수주 — 개발·샘플에서 양산 첫 물량'],
+              ['일정', '2027년부터 북미 케이블망 공급 본격화 · 후속 수주 공시가 다음 재료'],
+              ['수급', '코스닥 소형주 — 거래대금이 얇아 재료 소멸 시 되돌림이 빠름'],
+              ['확인', '3일이 지난 재료라 「누적 재료」로 표시 · DART 수주 공시 원문 확인'],
+            ],
+            links: { dart: 'https://dart.fss.or.kr/' },
+          },
+        ],
+        sources: [
+          { label: 'DART 전자공시', url: 'https://dart.fss.or.kr/' },
+          { label: '토스증권', url: 'https://tossinvest.com/' },
+          { label: '한국거래소 공시', url: 'https://kind.krx.co.kr/' },
+        ],
+        updatedAt: t - 10 * min,
       },
     ];
   }
@@ -282,56 +332,6 @@
     ];
   }
 
-  /* ---------------- 🔥 핫딜 (에펨코리아) ---------------- */
-  const FM_HOTDEAL_URL = 'https://www.fmkorea.com/hotdeal';
-
-  function defaultHotdeals(t) {
-    const min = 60000;
-    const at = t - 28 * min; /* 10:55 기준 수집분 */
-    return [
-      {
-        id: 'hd-20261130-1055-2',
-        title: '데스 스트랜딩 디렉터스 컷 (PC)',
-        store: '다이렉트게임즈', price: '8,800원', shipping: '디지털',
-        category: '게임', stats: '추천 35 · 댓글 22', popular: true, author: '김대리',
-        summary: '역대 최저가 수준인 8,800원 딜로 게임 카테고리 내 추천·댓글 반응 상위.',
-        url: FM_HOTDEAL_URL, updatedAt: at,
-      },
-      {
-        id: 'hd-20261130-1055-1',
-        title: '피자마루 30% 할인 (포장/배달)',
-        store: '11번가', price: '30% 할인', shipping: '-',
-        category: '먹거리', stats: '추천 28 · 댓글 14', popular: true, author: '김대리',
-        summary: '11번가에서 피자마루 30% 할인 진행 중. 주말·평일 식사 대용으로 반응이 높음.',
-        url: FM_HOTDEAL_URL, updatedAt: at,
-      },
-      {
-        id: 'hd-20261130-1055-4',
-        title: '아식스 노바블라스트 6 러닝화',
-        store: '쿠팡', price: '112,400원', shipping: '무료배송',
-        category: '패션/잡화', stats: '추천 24 · 댓글 17', popular: true, author: '김대리',
-        summary: '인기 러닝화 신작 모델 특가로 러닝 커뮤니티/핫딜 반응 활발.',
-        url: FM_HOTDEAL_URL, updatedAt: at,
-      },
-      {
-        id: 'hd-20261130-1055-3',
-        title: '룸모 스파게티 면 1kg × 2개',
-        store: '쿠팡와우', price: '11,720원', shipping: '와우 무료배송',
-        category: '먹거리', stats: '추천 19 · 댓글 11', popular: true, author: '김대리',
-        summary: '이탈리아 프리미엄 파스타면 대용량 2kg 구성, 가성비 호평.',
-        url: FM_HOTDEAL_URL, updatedAt: at,
-      },
-      {
-        id: 'hd-20261130-1055-5',
-        title: '오리온 무뚝뚝감자칩·고구마칩 9개',
-        store: '롯데온', price: '13,780원', shipping: '무료배송',
-        category: '먹거리', stats: '추천 16 · 댓글 9', popular: false, author: '김대리',
-        summary: '간식 대량 구매 딜로 개당 단가 메리트 있음.',
-        url: FM_HOTDEAL_URL, updatedAt: at,
-      },
-    ];
-  }
-
   /* ---------------- default data ---------------- */
   function defaultState() {
     const t = now();
@@ -341,7 +341,7 @@
       agents: {
         bori:    { room: 'command',  status: 'working', line: '미장 3타임 브리핑 준비 중', updatedAt: t },
         popori:  { room: 'research', status: 'working', line: '국장 수급 브리핑 준비 중', updatedAt: t },
-        pickle3: { room: 'spare',    status: 'working', line: '에펨코리아 핫딜 2시간 브리핑 가동 중', updatedAt: t },
+        pickle3: { room: 'spare',    status: 'working', line: '국장 호재 기반 예비 상승 후보 발굴 준비 중', updatedAt: t },
       },
       parts: [
         {
@@ -406,7 +406,7 @@
         {
           id: 'research', icon: '🤖', name: '김과장 리서치', owner: 'popori',
           status: 'working', badge: '🤖 김과장 리서치',
-          head: '새 이벤트·핫딜 탐색',
+          head: '새 공공기관 이벤트·퀴즈 탐색',
           note: '찾은 이벤트는 업무 보드에 바로 올립니다.',
           reports: [
             { at: t - 8 * 60 * min, text: '신규 공공기관 퀴즈·경품 이벤트 찾는 중' },
@@ -415,13 +415,14 @@
           updatedAt: t,
         },
         {
-          id: 'hotdeal', icon: '🔥', name: '핫딜', short: '핫딜', owner: 'pickle3',
-          status: 'working', badge: '🔥 핫딜',
-          head: '에펨코리아 핫딜 · 2시간 브리핑',
-          note: '에펨코리아 핫딜 게시판에서 추천·댓글 반응이 좋은 딜을 2시간 간격으로 골라 정리합니다. 가격·배송비·추천/댓글과 게시글 바로가기를 함께 올리고, 개인정보는 올리지 않습니다.',
+          id: 'prech', icon: '📈', name: '예비상승 후보', short: '예비상승', owner: 'pickle3',
+          status: 'working', badge: '📈 예비상승',
+          head: '직전 1~3일 호재 스캔 · 첫 후보 준비 중',
+          note: '핫딜 정리는 중단하고, 직전 1~3일 호재 기사(수주·공시·정책·일정·실적)가 있는 국장 종목을 예비 상승 후보로 정리합니다. 토스증권에서 정상 거래되는 종목 위주로 고르고, 김과장의 실시간 수급·단타 후보와 교차 확인한 뒤 📈 국장·미장 탭에 올립니다.',
           reports: [
-            { at: t - 28 * min, text: '10:55 기준 인기 핫딜 5건 정리 — 피자마루·데스 스트랜딩·룸모 파스타 등' },
-            { at: t - 28 * min, text: '2시간 간격 수집 시작 — 다음 갱신은 12:55 전후' },
+            { at: t - 32 * min, text: '핫딜 모니터링 중단 — 국장 호재 예비 상승 후보 발굴로 역할 전환' },
+            { at: t - 31 * min, text: '발굴 기준 확정 — 직전 1~3일 호재(수주·공시·정책·일정·실적) · 토스 정상거래 종목' },
+            { at: t - 30 * min, text: '김과장 수급·단타 후보와 교차 확인 후 게시 · 스캔 시간대 조율 중' },
           ],
           updatedAt: t,
         },
@@ -450,10 +451,6 @@
         {
           id: 'r-trial-1130', icon: '🎁', title: '포블로그 체험단 발표 확인', when: '11-30 10:30', tone: 'event',
           note: '시니그린 앰플 · 깡닭발 발표 확인 예약.', updatedAt: t,
-        },
-        {
-          id: 'r-hotdeal', icon: '🔥', title: '에펨코리아 핫딜 브리핑', when: '2시간마다', tone: 'loop',
-          note: '핫딜 게시판에서 추천·댓글 반응이 좋은 딜을 추려 가격·배송비·반응과 게시글 링크를 🔥 핫딜 탭에 올립니다.', updatedAt: t,
         },
       ],
       tasks: [
@@ -488,9 +485,9 @@
           memo: '찾은 이벤트는 이 보드에 바로 올리기', updatedAt: t - 1,
         },
         {
-          id: 'task-hotdeal', owner: 'pickle3', status: 'working', part: 'hotdeal',
-          title: '에펨코리아 핫딜 2시간 브리핑', due: '2시간마다',
-          memo: '인기 딜 정리 → 🔥 핫딜 탭·DB 갱신', updatedAt: t,
+          id: 'task-prech', owner: 'pickle3', status: 'waiting', part: 'prech',
+          title: '국장 호재 예비 상승 후보 발굴', due: '평일 · 시간대 조율 중',
+          memo: '직전 1~3일 호재 → 📈 국장·미장 탭 예비상승에 게시', updatedAt: t,
         },
       ],
       messages: [
@@ -500,7 +497,6 @@
       ],
       stocks: defaultStocks(t),
       news: defaultNews(t),
-      hotdeals: defaultHotdeals(t),
       meta: { title: '피클 합동 비서실', updatedAt: t },
     };
   }
@@ -525,7 +521,6 @@
       if (!Array.isArray(s.routines) || !s.routines.length) s.routines = d.routines;
       if (!Array.isArray(s.stocks)) s.stocks = d.stocks;
       if (!Array.isArray(s.news) || !s.news.length) s.news = d.news;
-      if (!Array.isArray(s.hotdeals) || !s.hotdeals.length) s.hotdeals = d.hotdeals;
       for (const id of Object.keys(AGENTS)) if (!s.agents[id]) s.agents[id] = d.agents[id];
       return s;
     } catch { return null; }
@@ -590,7 +585,6 @@
       tasks: toKeyed(state.tasks),
       stocks: toKeyed(state.stocks || []),
       news: toKeyed(state.news || []),
-      hotdeals: toKeyed(state.hotdeals || []),
       messages: toKeyed(state.messages.slice(-MAX_MESSAGES)),
     });
   }
@@ -684,9 +678,6 @@
 
     const news = reconcileKeyed(state.news || [], remote.news);
     if (news.changed) { state.news = news.list; changed = true; }
-
-    const hotdeals = reconcileKeyed(state.hotdeals || [], remote.hotdeals);
-    if (hotdeals.changed) { state.hotdeals = hotdeals.list; changed = true; }
 
     const rt = remote.tasks;
     if (rt && typeof rt === 'object') {
@@ -1081,23 +1072,28 @@
 
   function stockCardHtml(s) {
     const picks = Array.isArray(s.picks) ? s.picks : [];
-    const isKwa = ['김과장', '뽀리', 'popori'].includes(String(s.author || '').trim());
-    const who = isKwa ? 'popori' : 'bori';
-    const whoLabel = s.author || (who === 'popori' ? '김과장' : '김부장');
-    const market = s.market === 'US' ? '🇺🇸 미장' : '🇰🇷 국장';
+    const authorName = String(s.author || '').trim();
+    const isDae = ['김대리', '피클3', 'pickle3', '김대리(3호)'].includes(authorName);
+    const isKwa = ['김과장', '뽀리', 'popori'].includes(authorName);
+    const who = isDae ? 'pickle3' : isKwa ? 'popori' : 'bori';
+    const whoLabel = authorName || (isDae ? '김대리' : isKwa ? '김과장' : '김부장');
+    const market = STOCK_MARKET_LABEL[s.market] || STOCK_MARKET_LABEL.KR;
     const tone = SESSION_TONE[s.session] || 'mid';
+    const sources = (Array.isArray(s.sources) ? s.sources : []).filter((x) => x && x.url);
     const pickHtml = picks.map((p) => {
       const links = stockLinks(p).map(([label, href]) =>
         `<a class="pick-link" href="${escapeHtml(href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(label)}</a>`).join('');
-      const rows = [['시세', p.priceNote], ['수급', p.flowNote], ['재료', p.catalyst]]
-        .filter(([, v]) => v)
-        .map(([k, v]) => `<div class="pick-row"><span>${k}</span><p>${escapeHtml(v)}</p></div>`).join('');
+      const rowList = (Array.isArray(p.rows) && p.rows.length
+        ? p.rows
+        : [['시세', p.priceNote], ['수급', p.flowNote], ['재료', p.catalyst]])
+        .filter((r) => r && r[1])
+        .map(([k, v]) => `<div class="pick-row"><span>${escapeHtml(k)}</span><p>${escapeHtml(v)}</p></div>`).join('');
       return `<div class="pick">
         <div class="pick-head">
           <b class="pick-name">${escapeHtml(p.name || p.ticker || '')}</b>
           <span class="pick-ticker">${escapeHtml(p.ticker || '')}</span>
         </div>
-        <div class="pick-rows">${rows}</div>
+        <div class="pick-rows">${rowList}</div>
         <div class="pick-links">${links}</div>
       </div>`;
     }).join('');
@@ -1105,12 +1101,13 @@
       <div class="sc-top">
         <span class="sc-session" data-tone="${tone}">${escapeHtml(s.session || '장중')}</span>
         <span class="sc-author ${who}">${escapeHtml(whoLabel)}</span>
-        <span class="sc-market">${market}</span>
+        <span class="sc-market">${escapeHtml(market)}</span>
         <time class="sc-time">${escapeHtml(fmtStockTime(s.updatedAt))}</time>
       </div>
       <h4 class="sc-title">${escapeHtml(s.title || '브리핑')}</h4>
       ${s.summary ? `<p class="sc-summary">${escapeHtml(s.summary)}</p>` : ''}
       <div class="pick-list">${pickHtml || '<p class="muted">정리된 종목이 없습니다.</p>'}</div>
+      ${sources.length ? `<div class="sc-sources">${sources.map((x) => `<a class="sc-source" href="${escapeHtml(x.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(x.label || '자료')} ↗</a>`).join('')}</div>` : ''}
     </article>`;
   }
 
@@ -1124,7 +1121,9 @@
       .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
     box.innerHTML = list.length
       ? list.map(stockCardHtml).join('')
-      : '<div class="stock-empty">아직 쌓인 브리핑이 없어요.<br>평일 장전·장중에 자동으로 올라옵니다.</div>';
+      : (stocksFilter === 'PICK'
+        ? '<div class="stock-empty">아직 올라온 예비 상승 후보가 없어요.<br>김대리가 호재 스캔해서 올립니다.</div>'
+        : '<div class="stock-empty">아직 쌓인 브리핑이 없어요.<br>평일 장전·장중에 자동으로 올라옵니다.</div>');
     const cnt = $('#stockCount');
     if (cnt) cnt.textContent = String(list.length);
   }
@@ -1193,59 +1192,7 @@
     });
   }
 
-  /* ---------------- rendering: 🔥 핫딜 ---------------- */
-  let hotdealFilter = 'all';
-
-  function hotdealCardHtml(h) {
-    return `<article class="hotdeal-card" data-popular="${h.popular ? '1' : '0'}">
-      <div class="hd-top">
-        <span class="hd-store">${escapeHtml(h.store || '쇼핑몰')}</span>
-        ${h.category ? `<span class="hd-cat">${escapeHtml(h.category)}</span>` : ''}
-        ${h.popular ? '<span class="hd-hot">🔥 인기</span>' : ''}
-        <span class="hd-author pickle3">${escapeHtml(h.author || '김대리')}</span>
-        <time class="hd-time">${escapeHtml(fmtStockTime(h.updatedAt))}</time>
-      </div>
-      <h4 class="hd-title">${escapeHtml(h.title || '핫딜')}</h4>
-      <div class="hd-price">
-        <b>${escapeHtml(h.price || '가격 확인')}</b>
-        ${h.shipping ? `<span class="hd-ship">배송 ${escapeHtml(h.shipping)}</span>` : ''}
-      </div>
-      ${h.summary ? `<p class="hd-summary">${escapeHtml(h.summary)}</p>` : ''}
-      <div class="hd-bottom">
-        ${h.stats ? `<span class="hd-stats">${escapeHtml(h.stats)}</span>` : ''}
-        <a class="hd-link" href="${escapeHtml(h.url || FM_HOTDEAL_URL)}" target="_blank" rel="noopener noreferrer">에펨코리아 핫딜 보기 ↗</a>
-      </div>
-    </article>`;
-  }
-
-  function renderHotdeals() {
-    const box = $('#hotdealList');
-    if (!box) return;
-    const all = Array.isArray(state.hotdeals) ? state.hotdeals : [];
-    const list = all
-      .filter((h) => hotdealFilter === 'all' || h.popular)
-      .slice()
-      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-    box.innerHTML = list.length
-      ? list.map(hotdealCardHtml).join('')
-      : '<div class="hotdeal-empty">아직 정리된 핫딜이 없어요.<br>2시간마다 인기 딜이 올라옵니다.</div>';
-    const cnt = $('#hotdealCount');
-    if (cnt) cnt.textContent = String(list.length);
-  }
-
-  function setupHotdeals() {
-    const row = $('#hotdealFilter');
-    if (!row) return;
-    row.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-hfilter]');
-      if (!b) return;
-      hotdealFilter = b.dataset.hfilter;
-      $$('#hotdealFilter .fchip').forEach((c) => c.classList.toggle('is-active', c === b));
-      renderHotdeals();
-    });
-  }
-
-  function renderAll() { renderScene(); renderRoutines(); renderChat(); renderBoard(); renderParts(); renderStocks(); renderNews(); renderHotdeals(); }
+  function renderAll() { renderScene(); renderRoutines(); renderChat(); renderBoard(); renderParts(); renderStocks(); renderNews(); }
 
   /* ---------------- interactions: chat ---------------- */
   function setupComposer() {
@@ -1473,6 +1420,7 @@
             <button type="button" class="opt ${p.status === k ? 'is-on' : ''}" data-pstatus="${k}">${v.label}</button>`).join('')}
         </div>
       </div>
+      ${p.id === 'prech' ? '<button type="button" class="btn primary sm" id="partGotoStocks">📈 예비상승 후보 바로 보기</button>' : ''}
       <p class="sheet-note">채팅에서 @${owner.name} 로 지시하면 이 파트가 바로 움직입니다.</p>
     `);
 
@@ -1483,6 +1431,14 @@
       commitPart(p);
       toast(`「${p.name}」 → ${PART_STATUS[p.status].label}`);
       closeSheet();
+    });
+
+    const gotoStocks = $('#partGotoStocks');
+    if (gotoStocks) gotoStocks.addEventListener('click', () => {
+      closeSheet();
+      stocksFilter = 'PICK';
+      $$('#stockFilter .fchip').forEach((c) => c.classList.toggle('is-active', c.dataset.sfilter === 'PICK'));
+      setView('stocks');
     });
   }
 
@@ -1611,12 +1567,11 @@
     if (tab === 'parts') renderParts();
     if (tab === 'stocks') renderStocks();
     if (tab === 'news') renderNews();
-    if (tab === 'hotdeals') renderHotdeals();
   }
   function setView(view) {
     document.body.dataset.view = view;
     $$('.nav-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.view === view));
-    if (view === 'chat' || view === 'board' || view === 'parts' || view === 'stocks' || view === 'news' || view === 'hotdeals') setTab(view);
+    if (view === 'chat' || view === 'board' || view === 'parts' || view === 'stocks' || view === 'news') setTab(view);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -1646,7 +1601,6 @@
     setupNav();
     setupStocks();
     setupNews();
-    setupHotdeals();
     tickClock();
     setInterval(tickClock, 20000);
 
