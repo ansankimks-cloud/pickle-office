@@ -22,7 +22,7 @@
   /* 3D 렌더링 오피스 이미지 위 % 좌표 (좌상단 0,0 / 우하단 100,100) */
   const ROOMS = {
     command:  { label: '김부장 자리',  icon: '👑', anchor: [44.5, 47.0] },
-    research: { label: '뽀리 자리',    icon: '🤖', anchor: [60.5, 51.0] },
+    research: { label: '김과장 자리', icon: '🤖', anchor: [60.5, 51.0] },
     spare:    { label: '김대리 자리', icon: '💼', anchor: [83.5, 55.5] },
     meet:     { label: '대회의실',     icon: '🗣️', anchor: [32.5, 33.0] },
     lounge:   { label: '라운지',       icon: '☕', anchor: [30.0, 68.0] },
@@ -38,7 +38,7 @@
 
   const AGENTS = {
     bori:    { name: '김부장',  av: '부', role: '메인 비서 · 지휘실',        home: 'command' },
-    popori:  { name: '뽀리',    av: '뽀', role: '보조 비서 · 리서치',        home: 'research' },
+    popori:  { name: '김과장',  av: '과', role: '보조 비서 · 리서치',        home: 'research' },
     pickle3: { name: '김대리',  av: '김', role: '세 번째 피클 · 첫 업무 배정 대기', home: 'spare' },
   };
 
@@ -127,7 +127,7 @@
   /* ---------------- 국장·미장 브리핑 ---------------- */
   const STOCK_FILTERS = [
     { id: 'all', label: '전체' },
-    { id: 'KR', label: '🇰🇷 국장', who: '뽀리' },
+    { id: 'KR', label: '🇰🇷 국장', who: '김과장' },
     { id: 'US', label: '🇺🇸 미장', who: '김부장' },
   ];
   const SESSION_TONE = { '장전': 'pre', '초반수급': 'early', '장중': 'mid', '마감': 'close' };
@@ -150,7 +150,7 @@
     return [
       {
         id: 'kr-open',
-        market: 'KR', session: '장전', author: '뽀리',
+        market: 'KR', session: '장전', author: '김과장',
         title: '국장 장전 — 삼성전자·빛과전자 수급 체크',
         summary: '간밤 미장 흐름과 환율을 먼저 보고, 거래대금이 붙는 종목만 골라 장초반 수급을 확인합니다.',
         updatedAt: t - 40 * min,
@@ -226,7 +226,7 @@
       {
         id: 'kr-news-sample',
         market: 'KR',
-        author: '뽀리',
+        author: '김과장',
         category: '반도체·광통신',
         title: '미장 빅테크·SOX 흐름이 국장으로 — 삼성전자(005930)·빛과전자(069540) 동조화 체크',
         lead: '간밤 미국 반도체지수(SOX)와 빅테크 흐름이 다음 날 국장 반도체·광통신 수급의 출발점이 됩니다. 삼성전자는 지수·외국인 수급, 빛과전자는 광통신 테마 거래대금으로 나눠 봅니다.',
@@ -301,7 +301,7 @@
           id: 'usstock', icon: '🇺🇸', name: '미장 전담', short: '미장', owner: 'bori',
           status: 'waiting', badge: '🇺🇸 미장 전담',
           head: '평일 22:30 · 23:45 · 화~토 06:30 브리핑',
-          note: '나스닥·S&P 선물, 금리, 프리마켓 급등 특징주와 단타 모멘텀을 개장 전 정리합니다. 국장은 뽀리 전담입니다.',
+          note: '나스닥·S&P 선물, 금리, 프리마켓 급등 특징주와 단타 모멘텀을 개장 전 정리합니다. 국장은 김과장 전담입니다.',
           reports: [
             { at: t - 60 * min, text: '미장 전담 확정 — 평일(월~금) 22:30 브리핑 등록' },
             { at: t - 59 * min, text: '미장 3타임 반영 — 22:30 · 23:45 · 화~토 06:30' },
@@ -346,8 +346,8 @@
           updatedAt: t,
         },
         {
-          id: 'research', icon: '🤖', name: '뽀리 리서치', owner: 'popori',
-          status: 'working', badge: '🤖 뽀리 리서치',
+          id: 'research', icon: '🤖', name: '김과장 리서치', owner: 'popori',
+          status: 'working', badge: '🤖 김과장 리서치',
           head: '새 이벤트·핫딜 탐색',
           note: '찾은 이벤트는 업무 보드에 바로 올립니다.',
           reports: [
@@ -892,7 +892,7 @@
   /* ---------------- rendering: chat ---------------- */
   function fmtText(t) {
     return escapeHtml(t)
-      .replace(/@(김 ?부장|김 ?대리|새 피클|보리|뽀리|전체)/g, '<span class="men">@$1</span>')
+      .replace(/@(김 ?부장|김 ?과장|김 ?대리|새 피클|보리|뽀리|전체)/g, '<span class="men">@$1</span>')
       .replace(/\n/g, '<br>');
   }
 
@@ -1037,8 +1037,9 @@
 
   function stockCardHtml(s) {
     const picks = Array.isArray(s.picks) ? s.picks : [];
-    const who = s.author === '뽀리' || s.author === 'popori' ? 'popori' : 'bori';
-    const whoLabel = s.author || (who === 'popori' ? '뽀리' : '김부장');
+    const isKwa = ['김과장', '뽀리', 'popori'].includes(String(s.author || '').trim());
+    const who = isKwa ? 'popori' : 'bori';
+    const whoLabel = s.author || (who === 'popori' ? '김과장' : '김부장');
     const market = s.market === 'US' ? '🇺🇸 미장' : '🇰🇷 국장';
     const tone = SESSION_TONE[s.session] || 'mid';
     const pickHtml = picks.map((p) => {
@@ -1101,8 +1102,9 @@
 
   function newsCardHtml(n) {
     const meta = NEWS_MARKET[n.market] || NEWS_MARKET.KR;
-    const who = n.author === '뽀리' || n.author === 'popori' ? 'popori' : 'bori';
-    const whoLabel = n.author || (who === 'popori' ? '뽀리' : '김부장');
+    const isKwa = ['김과장', '뽀리', 'popori'].includes(String(n.author || '').trim());
+    const who = isKwa ? 'popori' : 'bori';
+    const whoLabel = n.author || (who === 'popori' ? '김과장' : '김부장');
     const tickers = (Array.isArray(n.tickers) ? n.tickers : []).filter(Boolean);
     const sources = (Array.isArray(n.sources) ? n.sources : []).filter((s) => s && s.url);
     return `<article class="news-card" data-market="${meta.key}">
@@ -1194,8 +1196,8 @@
 
     const targets = [];
     const toAll = /@전체/.test(text);
-    if (toAll || /@(김 ?부장|보리)/.test(text)) targets.push('bori');
-    if (toAll || /@뽀리/.test(text)) targets.push('popori');
+    if (toAll || /@(김 ?부장|보리|bori)/i.test(text)) targets.push('bori');
+    if (toAll || /@(김 ?과장|뽀리|popori)/i.test(text)) targets.push('popori');
     if (toAll || /@(김 ?대리|새 ?피클|피클 ?3)/.test(text)) targets.push('pickle3');
     if (!targets.length) targets.push('bori');
 
