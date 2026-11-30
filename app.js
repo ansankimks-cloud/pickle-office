@@ -39,7 +39,7 @@
   const AGENTS = {
     bori:    { name: '김부장',  av: '부', role: '메인 비서 · 지휘실',        home: 'command' },
     popori:  { name: '김과장',  av: '과', role: '보조 비서 · 리서치',        home: 'research' },
-    pickle3: { name: '김대리',  av: '김', role: '세 번째 피클 · 첫 업무 배정 대기', home: 'spare' },
+    pickle3: { name: '김대리',  av: '김', role: '에펨코리아 핫딜 · 2시간 브리핑', home: 'spare' },
   };
 
   const TASK_STATUS = {
@@ -58,11 +58,11 @@
   /* 오피스 맵 배지 위치 (%) — 3D 씬 좌표에서 계산된 값 */
   /* 좁은 화면에서 쓸 짧은 이름 */
   const SHORT_NAME = {
-    usstock: '미장', krstock: '국장', trial: '체험', quiz: '퀴즈', schedule: '일정', research: '리서치',
+    usstock: '미장', krstock: '국장', trial: '체험', quiz: '퀴즈', schedule: '일정', research: '리서치', hotdeal: '핫딜',
   };
 
   /* 파트 표시 순서 — DB 키 순서와 상관없이 항상 같은 순서로 보이게 */
-  const PART_ORDER = ['krstock', 'usstock', 'trial', 'quiz', 'schedule', 'research'];
+  const PART_ORDER = ['krstock', 'usstock', 'trial', 'quiz', 'schedule', 'research', 'hotdeal'];
 
   const BADGE_ANCHOR = {
     /* 구역 라벨 — 각 자리·회의실·라운지 위쪽에 떠 있는 유리 핀 */
@@ -78,6 +78,7 @@
     quiz:         [84.0, 73.0],
     schedule:     [68.0, 83.0],
     researchPart: [84.0, 83.0],
+    hotdeal:      [51.0, 83.0],
   };
 
   const REPLY_POOL = {
@@ -274,6 +275,56 @@
     ];
   }
 
+  /* ---------------- 🔥 핫딜 (에펨코리아) ---------------- */
+  const FM_HOTDEAL_URL = 'https://www.fmkorea.com/hotdeal';
+
+  function defaultHotdeals(t) {
+    const min = 60000;
+    const at = t - 28 * min; /* 10:55 기준 수집분 */
+    return [
+      {
+        id: 'hd-20261130-1055-2',
+        title: '데스 스트랜딩 디렉터스 컷 (PC)',
+        store: '다이렉트게임즈', price: '8,800원', shipping: '디지털',
+        category: '게임', stats: '추천 35 · 댓글 22', popular: true, author: '김대리',
+        summary: '역대 최저가 수준인 8,800원 딜로 게임 카테고리 내 추천·댓글 반응 상위.',
+        url: FM_HOTDEAL_URL, updatedAt: at,
+      },
+      {
+        id: 'hd-20261130-1055-1',
+        title: '피자마루 30% 할인 (포장/배달)',
+        store: '11번가', price: '30% 할인', shipping: '-',
+        category: '먹거리', stats: '추천 28 · 댓글 14', popular: true, author: '김대리',
+        summary: '11번가에서 피자마루 30% 할인 진행 중. 주말·평일 식사 대용으로 반응이 높음.',
+        url: FM_HOTDEAL_URL, updatedAt: at,
+      },
+      {
+        id: 'hd-20261130-1055-4',
+        title: '아식스 노바블라스트 6 러닝화',
+        store: '쿠팡', price: '112,400원', shipping: '무료배송',
+        category: '패션/잡화', stats: '추천 24 · 댓글 17', popular: true, author: '김대리',
+        summary: '인기 러닝화 신작 모델 특가로 러닝 커뮤니티/핫딜 반응 활발.',
+        url: FM_HOTDEAL_URL, updatedAt: at,
+      },
+      {
+        id: 'hd-20261130-1055-3',
+        title: '룸모 스파게티 면 1kg × 2개',
+        store: '쿠팡와우', price: '11,720원', shipping: '와우 무료배송',
+        category: '먹거리', stats: '추천 19 · 댓글 11', popular: true, author: '김대리',
+        summary: '이탈리아 프리미엄 파스타면 대용량 2kg 구성, 가성비 호평.',
+        url: FM_HOTDEAL_URL, updatedAt: at,
+      },
+      {
+        id: 'hd-20261130-1055-5',
+        title: '오리온 무뚝뚝감자칩·고구마칩 9개',
+        store: '롯데온', price: '13,780원', shipping: '무료배송',
+        category: '먹거리', stats: '추천 16 · 댓글 9', popular: false, author: '김대리',
+        summary: '간식 대량 구매 딜로 개당 단가 메리트 있음.',
+        url: FM_HOTDEAL_URL, updatedAt: at,
+      },
+    ];
+  }
+
   /* ---------------- default data ---------------- */
   function defaultState() {
     const t = now();
@@ -283,7 +334,7 @@
       agents: {
         bori:    { room: 'command',  status: 'working', line: '미장 3타임 브리핑 준비 중', updatedAt: t },
         popori:  { room: 'research', status: 'working', line: '국장 수급 브리핑 준비 중', updatedAt: t },
-        pickle3: { room: 'spare',    status: 'waiting', line: '김대리 자리 세팅 완료 — 첫 업무 배정 대기 중', updatedAt: t },
+        pickle3: { room: 'spare',    status: 'working', line: '에펨코리아 핫딜 2시간 브리핑 가동 중', updatedAt: t },
       },
       parts: [
         {
@@ -356,6 +407,17 @@
           ],
           updatedAt: t,
         },
+        {
+          id: 'hotdeal', icon: '🔥', name: '핫딜', short: '핫딜', owner: 'pickle3',
+          status: 'working', badge: '🔥 핫딜',
+          head: '에펨코리아 핫딜 · 2시간 브리핑',
+          note: '에펨코리아 핫딜 게시판에서 추천·댓글 반응이 좋은 딜을 2시간 간격으로 골라 정리합니다. 가격·배송비·추천/댓글과 게시글 바로가기를 함께 올리고, 개인정보는 올리지 않습니다.',
+          reports: [
+            { at: t - 28 * min, text: '10:55 기준 인기 핫딜 5건 정리 — 피자마루·데스 스트랜딩·룸모 파스타 등' },
+            { at: t - 28 * min, text: '2시간 간격 수집 시작 — 다음 갱신은 12:55 전후' },
+          ],
+          updatedAt: t,
+        },
       ],
       routines: [
         {
@@ -381,6 +443,10 @@
         {
           id: 'r-trial-1130', icon: '🎁', title: '포블로그 체험단 발표 확인', when: '11-30 10:30', tone: 'event',
           note: '시니그린 앰플 · 깡닭발 발표 확인 예약.', updatedAt: t,
+        },
+        {
+          id: 'r-hotdeal', icon: '🔥', title: '에펨코리아 핫딜 브리핑', when: '2시간마다', tone: 'loop',
+          note: '핫딜 게시판에서 추천·댓글 반응이 좋은 딜을 추려 가격·배송비·반응과 게시글 링크를 🔥 핫딜 탭에 올립니다.', updatedAt: t,
         },
       ],
       tasks: [
@@ -414,14 +480,20 @@
           title: '신규 공공기관 퀴즈·경품 탐색', due: '계속',
           memo: '찾은 이벤트는 이 보드에 바로 올리기', updatedAt: t - 1,
         },
+        {
+          id: 'task-hotdeal', owner: 'pickle3', status: 'working', part: 'hotdeal',
+          title: '에펨코리아 핫딜 2시간 브리핑', due: '2시간마다',
+          memo: '인기 딜 정리 → 🔥 핫딜 탭·DB 갱신', updatedAt: t,
+        },
       ],
       messages: [
-        { id: 'msg-open', from: 'system', text: '비서실이 문을 열었어요. 6개 파트가 실시간으로 이어집니다.', at: t - 5000 },
+        { id: 'msg-open', from: 'system', text: '비서실이 문을 열었어요. 7개 파트가 실시간으로 이어집니다.', at: t - 5000 },
         { id: 'msg-b1', from: 'bori', text: '좋은 아침이에요! 미장 프리마켓 브리핑(평일 22:30·23:45) 준비해 둘게요. 10시 30분 체험단 발표 확인도 예약돼 있어요.', at: t - 3000 },
         { id: 'msg-p1', from: 'popori', text: '저는 국장 수급과 새 공공기관 퀴즈·경품 찾아서 업무 보드에 올려둘게요!', at: t - 1800 },
       ],
       stocks: defaultStocks(t),
       news: defaultNews(t),
+      hotdeals: defaultHotdeals(t),
       meta: { title: '피클 합동 비서실', updatedAt: t },
     };
   }
@@ -446,6 +518,7 @@
       if (!Array.isArray(s.routines) || !s.routines.length) s.routines = d.routines;
       if (!Array.isArray(s.stocks)) s.stocks = d.stocks;
       if (!Array.isArray(s.news) || !s.news.length) s.news = d.news;
+      if (!Array.isArray(s.hotdeals) || !s.hotdeals.length) s.hotdeals = d.hotdeals;
       for (const id of Object.keys(AGENTS)) if (!s.agents[id]) s.agents[id] = d.agents[id];
       return s;
     } catch { return null; }
@@ -510,6 +583,7 @@
       tasks: toKeyed(state.tasks),
       stocks: toKeyed(state.stocks || []),
       news: toKeyed(state.news || []),
+      hotdeals: toKeyed(state.hotdeals || []),
       messages: toKeyed(state.messages.slice(-MAX_MESSAGES)),
     });
   }
@@ -603,6 +677,9 @@
 
     const news = reconcileKeyed(state.news || [], remote.news);
     if (news.changed) { state.news = news.list; changed = true; }
+
+    const hotdeals = reconcileKeyed(state.hotdeals || [], remote.hotdeals);
+    if (hotdeals.changed) { state.hotdeals = hotdeals.list; changed = true; }
 
     const rt = remote.tasks;
     if (rt && typeof rt === 'object') {
@@ -1149,7 +1226,59 @@
     });
   }
 
-  function renderAll() { renderScene(); renderRoutines(); renderChat(); renderBoard(); renderParts(); renderStocks(); renderNews(); }
+  /* ---------------- rendering: 🔥 핫딜 ---------------- */
+  let hotdealFilter = 'all';
+
+  function hotdealCardHtml(h) {
+    return `<article class="hotdeal-card" data-popular="${h.popular ? '1' : '0'}">
+      <div class="hd-top">
+        <span class="hd-store">${escapeHtml(h.store || '쇼핑몰')}</span>
+        ${h.category ? `<span class="hd-cat">${escapeHtml(h.category)}</span>` : ''}
+        ${h.popular ? '<span class="hd-hot">🔥 인기</span>' : ''}
+        <span class="hd-author pickle3">${escapeHtml(h.author || '김대리')}</span>
+        <time class="hd-time">${escapeHtml(fmtStockTime(h.updatedAt))}</time>
+      </div>
+      <h4 class="hd-title">${escapeHtml(h.title || '핫딜')}</h4>
+      <div class="hd-price">
+        <b>${escapeHtml(h.price || '가격 확인')}</b>
+        ${h.shipping ? `<span class="hd-ship">배송 ${escapeHtml(h.shipping)}</span>` : ''}
+      </div>
+      ${h.summary ? `<p class="hd-summary">${escapeHtml(h.summary)}</p>` : ''}
+      <div class="hd-bottom">
+        ${h.stats ? `<span class="hd-stats">${escapeHtml(h.stats)}</span>` : ''}
+        <a class="hd-link" href="${escapeHtml(h.url || FM_HOTDEAL_URL)}" target="_blank" rel="noopener noreferrer">에펨코리아 핫딜 보기 ↗</a>
+      </div>
+    </article>`;
+  }
+
+  function renderHotdeals() {
+    const box = $('#hotdealList');
+    if (!box) return;
+    const all = Array.isArray(state.hotdeals) ? state.hotdeals : [];
+    const list = all
+      .filter((h) => hotdealFilter === 'all' || h.popular)
+      .slice()
+      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+    box.innerHTML = list.length
+      ? list.map(hotdealCardHtml).join('')
+      : '<div class="hotdeal-empty">아직 정리된 핫딜이 없어요.<br>2시간마다 인기 딜이 올라옵니다.</div>';
+    const cnt = $('#hotdealCount');
+    if (cnt) cnt.textContent = String(list.length);
+  }
+
+  function setupHotdeals() {
+    const row = $('#hotdealFilter');
+    if (!row) return;
+    row.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-hfilter]');
+      if (!b) return;
+      hotdealFilter = b.dataset.hfilter;
+      $$('#hotdealFilter .fchip').forEach((c) => c.classList.toggle('is-active', c === b));
+      renderHotdeals();
+    });
+  }
+
+  function renderAll() { renderScene(); renderRoutines(); renderChat(); renderBoard(); renderParts(); renderStocks(); renderNews(); renderHotdeals(); }
 
   /* ---------------- interactions: chat ---------------- */
   function setupComposer() {
@@ -1515,11 +1644,12 @@
     if (tab === 'parts') renderParts();
     if (tab === 'stocks') renderStocks();
     if (tab === 'news') renderNews();
+    if (tab === 'hotdeals') renderHotdeals();
   }
   function setView(view) {
     document.body.dataset.view = view;
     $$('.nav-btn').forEach((b) => b.classList.toggle('is-active', b.dataset.view === view));
-    if (view === 'chat' || view === 'board' || view === 'parts' || view === 'stocks' || view === 'news') setTab(view);
+    if (view === 'chat' || view === 'board' || view === 'parts' || view === 'stocks' || view === 'news' || view === 'hotdeals') setTab(view);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -1549,6 +1679,7 @@
     setupNav();
     setupStocks();
     setupNews();
+    setupHotdeals();
     tickClock();
     setInterval(tickClock, 20000);
 

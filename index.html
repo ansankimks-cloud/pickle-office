@@ -4,18 +4,18 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>피클 합동 비서실</title>
-<meta name="description" content="김부장·김과장·김대리 3인이 함께 일하는 합동 비서실 — 6개 파트 오피스, 국장·미장 브리핑, 뉴스 상세 브리핑, 실시간 채팅, 정기 루틴" />
+<meta name="description" content="김부장·김과장·김대리 3인이 함께 일하는 합동 비서실 — 7개 파트 오피스, 국장·미장 브리핑, 뉴스 상세 브리핑, 🔥 핫딜 브리핑, 실시간 채팅, 정기 루틴" />
 <meta name="theme-color" content="#FBF3E7" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="비서실" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta property="og:title" content="피클 합동 비서실" />
-<meta property="og:description" content="김부장·김과장·김대리가 함께 일하는 6개 파트 오피스" />
+<meta property="og:description" content="김부장·김과장·김대리가 함께 일하는 7개 파트 오피스" />
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="icon.svg" />
-<link rel="stylesheet" href="style.css?v=19" />
+<link rel="stylesheet" href="style.css?v=20" />
 </head>
 <body data-view="office">
 
@@ -33,7 +33,7 @@
     </span>
     <div class="brand-text">
       <h1>피클 합동 비서실</h1>
-      <p id="brandSub">김부장 · 김과장 · 김대리 · 6개 파트</p>
+      <p id="brandSub">김부장 · 김과장 · 김대리 · 7개 파트</p>
     </div>
   </div>
 
@@ -55,11 +55,11 @@
     <section class="pane hero-pane" aria-label="비서실 본부">
       <div class="hero-head">
         <span class="hero-eyebrow">👑 김부장·김과장·김대리 비서실 본부</span>
-        <h2 class="hero-title" id="heroTitle">6개 파트가 움직이고 있어요</h2>
+        <h2 class="hero-title" id="heroTitle">7개 파트가 움직이고 있어요</h2>
         <p class="hero-sub">파트 배지나 캐릭터를 눌러 보세요. 최근 보고와 진행 현황을 바로 볼 수 있어요.</p>
         <div class="hero-chips">
           <span class="hchip live" id="syncChip"><i class="hdot"></i><span id="syncChipText">실시간 동기화 ON</span></span>
-          <span class="hchip"><i class="hdot dot-part"></i><b id="partCount">6</b>개 파트 가동</span>
+          <span class="hchip"><i class="hdot dot-part"></i><b id="partCount">7</b>개 파트 가동</span>
           <span class="hchip team"><span class="team-av bori">부</span><span class="team-av popori">과</span><span class="team-av pickle3">김</span> 김부장 · 김과장 · 김대리</span>
         </div>
       </div>
@@ -112,6 +112,10 @@
       <button class="tab" data-tab="news" role="tab" aria-selected="false" title="국장·미장·매크로 상세 뉴스 브리핑">
         <span class="tab-ico">📰</span>뉴스
         <span class="tab-count" id="newsCount">0</span>
+      </button>
+      <button class="tab" data-tab="hotdeals" role="tab" aria-selected="false" title="에펨코리아 핫딜 2시간 브리핑">
+        <span class="tab-ico">🔥</span>핫딜
+        <span class="tab-count" id="hotdealCount">0</span>
       </button>
     </div>
 
@@ -230,6 +234,18 @@
       </div>
       <div class="news-list" id="newsList"></div>
     </div>
+
+    <!-- 🔥 핫딜 -->
+    <div class="tab-panel" data-panel="hotdeals">
+      <div class="hotdeal-head">
+        <p class="muted">김대리가 에펨코리아 핫딜 게시판의 인기 딜을 2시간 간격으로 정리해 올립니다. 가격·배송비·추천·댓글 반응을 보고 고르세요.</p>
+        <div class="hotdeal-filter" id="hotdealFilter" role="group" aria-label="핫딜 필터">
+          <button type="button" class="fchip is-active" data-hfilter="all">전체</button>
+          <button type="button" class="fchip" data-hfilter="hot">🔥 인기</button>
+        </div>
+      </div>
+      <div class="hotdeal-list" id="hotdealList"></div>
+    </div>
   </section>
 
 </main>
@@ -238,6 +254,7 @@
   <button type="button" class="nav-btn is-active" data-view="office"><span>🏢</span>본부</button>
   <button type="button" class="nav-btn" data-view="stocks"><span>📈</span>증시</button>
   <button type="button" class="nav-btn" data-view="news"><span>📰</span>뉴스</button>
+  <button type="button" class="nav-btn" data-view="hotdeals"><span>🔥</span>핫딜</button>
   <button type="button" class="nav-btn" data-view="chat"><span>💬</span>채팅</button>
   <button type="button" class="nav-btn" data-view="board"><span>📋</span>업무</button>
   <button type="button" class="nav-btn" data-view="parts"><span>🗂️</span>파트</button>
@@ -311,6 +328,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=19"></script>
+<script src="app.js?v=20"></script>
 </body>
 </html>
