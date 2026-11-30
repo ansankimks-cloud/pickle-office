@@ -290,8 +290,8 @@ html[data-theme="dark"] .part-badge:hover{ background:rgba(48,34,22,.7); border-
 }
 html[data-theme="dark"] .part-badge.room-badge{ background:rgba(30,20,12,.44); color:#F0DFC6; }
 .part-badge.room-badge .pb-ico{ font-size:10.5px; opacity:.9; }
-.part-badge.room-badge.is-spare{ color:#246050; border-color:rgba(125,226,196,.5); }
-html[data-theme="dark"] .part-badge.room-badge.is-spare{ color:#BDF3E1; }
+.part-badge.room-badge.is-spare{ color:#2C5FA8; border-color:rgba(111,169,236,.5); }
+html[data-theme="dark"] .part-badge.room-badge.is-spare{ color:#BFD9FB; }
 
 /* ---------- 파트 배지 도크 (좁은 화면에서 겹침 방지) ---------- */
 .iso-stage{ container-type:inline-size; }
@@ -415,8 +415,10 @@ html[data-theme="dark"] .tab-count{ color:#F0BE7E; }
 .who-chip{ font-size:10.5px; font-weight:800; padding:2.5px 8px; border-radius:999px; border:1px solid transparent; }
 .who-chip.bori{ color:#A86E29; background:rgba(227,155,75,.15); border-color:rgba(227,155,75,.3); }
 .who-chip.popori{ color:#1F8F76; background:rgba(63,195,165,.14); border-color:rgba(63,195,165,.3); }
+.who-chip.pickle3{ color:#2C5FA8; background:rgba(111,169,236,.14); border-color:rgba(111,169,236,.3); }
 html[data-theme="dark"] .who-chip.bori{ color:#F5C489; }
 html[data-theme="dark"] .who-chip.popori{ color:#8FE8D3; }
+html[data-theme="dark"] .who-chip.pickle3{ color:#BFD9FB; }
 .chat-hint{ font-size:10.5px; color:var(--muted); }
 
 .messages{

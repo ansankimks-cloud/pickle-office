@@ -4,18 +4,18 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>피클 합동 비서실</title>
-<meta name="description" content="보리·뽀리·새 피클 3인이 함께 일하는 합동 비서실 — 6개 파트 오피스, 국장·미장 브리핑, 뉴스 상세 브리핑, 실시간 채팅, 정기 루틴" />
+<meta name="description" content="보리·뽀리·김대리 3인이 함께 일하는 합동 비서실 — 6개 파트 오피스, 국장·미장 브리핑, 뉴스 상세 브리핑, 실시간 채팅, 정기 루틴" />
 <meta name="theme-color" content="#FBF3E7" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="비서실" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta property="og:title" content="피클 합동 비서실" />
-<meta property="og:description" content="보리·뽀리·새 피클이 함께 일하는 6개 파트 오피스" />
+<meta property="og:description" content="보리·뽀리·김대리가 함께 일하는 6개 파트 오피스" />
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="icon.svg" />
-<link rel="stylesheet" href="style.css?v=16" />
+<link rel="stylesheet" href="style.css?v=17" />
 </head>
 <body data-view="office">
 
@@ -33,7 +33,7 @@
     </span>
     <div class="brand-text">
       <h1>피클 합동 비서실</h1>
-      <p id="brandSub">보리 · 뽀리 · 새 피클 · 6개 파트</p>
+      <p id="brandSub">보리 · 뽀리 · 김대리 · 6개 파트</p>
     </div>
   </div>
 
@@ -54,13 +54,13 @@
     <!-- ───────────── 본부 카드 ───────────── -->
     <section class="pane hero-pane" aria-label="비서실 본부">
       <div class="hero-head">
-        <span class="hero-eyebrow">👑 보리·뽀리·새 피클 비서실 본부</span>
+        <span class="hero-eyebrow">👑 보리·뽀리·김대리 비서실 본부</span>
         <h2 class="hero-title" id="heroTitle">6개 파트가 움직이고 있어요</h2>
         <p class="hero-sub">파트 배지나 캐릭터를 눌러 보세요. 최근 보고와 진행 현황을 바로 볼 수 있어요.</p>
         <div class="hero-chips">
           <span class="hchip live" id="syncChip"><i class="hdot"></i><span id="syncChipText">실시간 동기화 ON</span></span>
           <span class="hchip"><i class="hdot dot-part"></i><b id="partCount">6</b>개 파트 가동</span>
-          <span class="hchip team"><span class="team-av bori">보</span><span class="team-av popori">뽀</span><span class="team-av pickle3">3</span> 보리 · 뽀리 · 새 피클</span>
+          <span class="hchip team"><span class="team-av bori">보</span><span class="team-av popori">뽀</span><span class="team-av pickle3">김</span> 보리 · 뽀리 · 김대리</span>
         </div>
       </div>
 
@@ -71,7 +71,7 @@
                srcset="assets/office-3d-760.webp 760w, assets/office-3d.webp 1200w"
                sizes="(max-width: 900px) 100vw, 820px"
                width="1200" height="900" decoding="async" fetchpriority="high"
-               alt="고급 3D 렌더링으로 그린 피클 합동 비서실 — 블루 포인트 업무 자리, 앰버 포인트 업무 자리, 민트 포인트 새 피클 자리, 대회의실, 라운지" />
+               alt="고급 3D 렌더링으로 그린 피클 합동 비서실 — 블루 포인트 업무 자리, 앰버 포인트 업무 자리, 세 번째 업무 자리(김대리), 대회의실, 라운지" />
           <span class="iso-shade" aria-hidden="true"></span>
         </div>
         <div class="iso-layer" id="isoLayer"></div>
@@ -121,6 +121,7 @@
         <div class="chat-who">
           <span class="who-chip bori">보리</span>
           <span class="who-chip popori">뽀리</span>
+          <span class="who-chip pickle3">김대리</span>
           <span class="chat-hint">@로 부르면 담당 비서가 답해요</span>
         </div>
       </div>
@@ -131,11 +132,11 @@
         <div class="mention-row" id="mentionRow">
           <button type="button" class="chip" data-mention="@보리">@보리</button>
           <button type="button" class="chip" data-mention="@뽀리">@뽀리</button>
-          <button type="button" class="chip" data-mention="@새 피클">@새 피클</button>
+          <button type="button" class="chip" data-mention="@김대리">@김대리</button>
           <button type="button" class="chip" data-mention="@전체">@전체</button>
         </div>
         <div class="composer-box">
-          <textarea id="input" rows="1" placeholder="할 일을 적어 보세요 (@보리 · @뽀리 · @새 피클)" maxlength="600" aria-label="메시지 입력"></textarea>
+          <textarea id="input" rows="1" placeholder="할 일을 적어 보세요 (@보리 · @뽀리 · @김대리)" maxlength="600" aria-label="메시지 입력"></textarea>
           <button type="button" class="send-btn" id="sendBtn" aria-label="보내기">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12l16-8-6 8 6 8-16-8z" fill="currentColor"/></svg>
           </button>
@@ -159,7 +160,7 @@
             <select id="tfOwner">
               <option value="bori">보리</option>
               <option value="popori">뽀리</option>
-              <option value="pickle3">새 피클</option>
+              <option value="pickle3">김대리</option>
             </select>
           </label>
           <label>상태
@@ -310,6 +311,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=16"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>

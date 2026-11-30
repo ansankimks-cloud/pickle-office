@@ -23,7 +23,7 @@
   const ROOMS = {
     command:  { label: '보리 자리',    icon: '👑', anchor: [44.5, 47.0] },
     research: { label: '뽀리 자리',    icon: '🤖', anchor: [60.5, 51.0] },
-    spare:    { label: '새 피클 자리', icon: '🌱', anchor: [83.5, 55.5] },
+    spare:    { label: '김대리 자리', icon: '💼', anchor: [83.5, 55.5] },
     meet:     { label: '대회의실',     icon: '🗣️', anchor: [32.5, 33.0] },
     lounge:   { label: '라운지',       icon: '☕', anchor: [30.0, 68.0] },
   };
@@ -39,7 +39,7 @@
   const AGENTS = {
     bori:    { name: '보리',    av: '보', role: '메인 비서 · 지휘실',        home: 'command' },
     popori:  { name: '뽀리',    av: '뽀', role: '보조 비서 · 리서치',        home: 'research' },
-    pickle3: { name: '새 피클', av: '3', role: '세 번째 피클 · 합류 대기', home: 'spare' },
+    pickle3: { name: '김대리',  av: '김', role: '세 번째 피클 · 첫 업무 배정 대기', home: 'spare' },
   };
 
   const TASK_STATUS = {
@@ -94,7 +94,7 @@
       '조사해서 한눈에 보이게 정리해 둘게요!',
     ],
     pickle3: [
-      '안녕하세요, 새로 합류한 피클이에요. 첫 업무 기다리고 있어요!',
+      '안녕하세요, 새로 합류한 김대리예요. 첫 업무 기다리고 있어요!',
       '자리 정리해 두었어요. 어떤 일부터 맡길까요?',
       '네! 배운 대로 차근차근 해 볼게요.',
       '맡겨 주시면 바로 시작할게요.',
@@ -283,7 +283,7 @@
       agents: {
         bori:    { room: 'command',  status: 'working', line: '미장 3타임 브리핑 준비 중', updatedAt: t },
         popori:  { room: 'research', status: 'working', line: '국장 수급 브리핑 준비 중', updatedAt: t },
-        pickle3: { room: 'spare',    status: 'ready',   line: '새 자리에서 첫 업무를 기다리는 중', updatedAt: t },
+        pickle3: { room: 'spare',    status: 'waiting', line: '김대리 자리 세팅 완료 — 첫 업무 배정 대기 중', updatedAt: t },
       },
       parts: [
         {
@@ -892,7 +892,7 @@
   /* ---------------- rendering: chat ---------------- */
   function fmtText(t) {
     return escapeHtml(t)
-      .replace(/@(새 피클|보리|뽀리|전체)/g, '<span class="men">@$1</span>')
+      .replace(/@(김 ?대리|새 피클|보리|뽀리|전체)/g, '<span class="men">@$1</span>')
       .replace(/\n/g, '<br>');
   }
 
@@ -1196,7 +1196,7 @@
     const toAll = /@전체/.test(text);
     if (toAll || /@보리/.test(text)) targets.push('bori');
     if (toAll || /@뽀리/.test(text)) targets.push('popori');
-    if (toAll || /@(새 ?피클|피클 ?3)/.test(text)) targets.push('pickle3');
+    if (toAll || /@(김 ?대리|새 ?피클|피클 ?3)/.test(text)) targets.push('pickle3');
     if (!targets.length) targets.push('bori');
 
     targets.forEach((id, i) => {
