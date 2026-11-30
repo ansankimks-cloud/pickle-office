@@ -331,6 +331,12 @@ html[data-theme="dark"] .part-badge.room-badge.is-spare{ color:#BFD9FB; }
   .part-dock .part-badge .pb-name{ display:none; }
   .part-dock .part-badge .pb-short{ display:inline; }
   .room-badge{ display:none; }
+  /* 좁은 화면: 이름표를 아바타 안쪽 아래로 넣어 파트 칩과 겹치지 않게 */
+  .iso-agent .nametag{
+    top:auto; bottom:-1px; transform:translateX(-50%);
+    font-size:7.5px; line-height:1.5; padding:0 5px;
+    background:rgba(255,255,255,.92);
+  }
 }
 @supports not (container-type: inline-size){
   @media (max-width: 1120px){
