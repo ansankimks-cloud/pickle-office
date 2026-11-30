@@ -76,7 +76,7 @@
   };
 
   /* 업무 파트 배지 — 오피스 앞쪽 빈 목재 바닥의 격자. 파트 수가 늘어도 자동 배치 */
-  const PART_GRID = { cols: [16, 34, 52, 70], rows: [80, 90] };
+  const PART_GRID = { cols: [18, 36, 54, 72], rows: [80, 90] };
   function partAnchorAt(i, n) {
     const per = PART_GRID.cols.length;
     const row = Math.min(PART_GRID.rows.length - 1, Math.floor(i / per));
