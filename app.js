@@ -140,7 +140,7 @@
     { id: 'PICK', label: '📈 예비상승', who: '김대리' },
   ];
   const STOCK_MARKET_LABEL = { KR: '🇰🇷 국장', US: '🇺🇸 미장', PICK: '📈 예비상승' };
-  const SESSION_TONE = { '장전': 'pre', '초반수급': 'early', '장중': 'mid', '마감': 'close', '발굴 기준': 'pick' };
+  const SESSION_TONE = { '장전': 'pre', '초반수급': 'early', '장중': 'mid', '마감': 'close', '발굴 기준': 'pick', '호재 스캔': 'pick' };
 
   function stockLinks(p) {
     const l = p.links || {};
