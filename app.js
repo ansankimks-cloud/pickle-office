@@ -69,14 +69,14 @@
   const BADGE_ANCHOR = {
     /* 구역 라벨 — 각 자리 책상 앞 유리 명패, 라운지·카페 위쪽 핀 */
     command:      [24.0, 55.5],
-    research:     [62.5, 57.0],
-    spare:        [79.0, 49.5],
+    research:     [41.0, 58.0],
+    spare:        [80.5, 51.5],
     meet:         [61.0, 15.5],
     lounge:       [86.0, 27.5],
   };
 
   /* 업무 파트 배지 — 오피스 앞쪽 빈 목재 바닥의 격자. 파트 수가 늘어도 자동 배치 */
-  const PART_GRID = { cols: [16, 34, 52, 70], rows: [82, 92] };
+  const PART_GRID = { cols: [16, 34, 52, 70], rows: [80, 90] };
   function partAnchorAt(i, n) {
     const per = PART_GRID.cols.length;
     const row = Math.min(PART_GRID.rows.length - 1, Math.floor(i / per));
