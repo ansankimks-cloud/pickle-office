@@ -1420,7 +1420,7 @@
             <button type="button" class="opt ${p.status === k ? 'is-on' : ''}" data-pstatus="${k}">${v.label}</button>`).join('')}
         </div>
       </div>
-      ${p.id === 'prech' ? '<button type="button" class="btn primary sm" id="partGotoStocks">📈 예비상승 후보 바로 보기</button>' : ''}
+      ${p.id === 'prech' ? '<button type="button" class="btn primary sm" id="partGotoStocks" style="margin-top:14px">📈 예비상승 후보 바로 보기</button>' : ''}
       <p class="sheet-note">채팅에서 @${owner.name} 로 지시하면 이 파트가 바로 움직입니다.</p>
     `);
 
