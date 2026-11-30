@@ -341,7 +341,7 @@
       agents: {
         bori:    { room: 'command',  status: 'working', line: '미장 3타임 브리핑 준비 중', updatedAt: t },
         popori:  { room: 'research', status: 'working', line: '국장 수급 브리핑 준비 중', updatedAt: t },
-        pickle3: { room: 'spare',    status: 'working', line: '국장 호재 기반 예비 상승 후보 발굴 준비 중', updatedAt: t },
+        pickle3: { room: 'spare',    status: 'working', line: '국장 호재 예비 상승 후보 5회 루틴 가동 중', updatedAt: t },
       },
       parts: [
         {
@@ -445,6 +445,10 @@
           note: '오전 7시엔 간밤 미장·환율 영향과 장전 이슈, 오후 8시엔 마감 지수·수급과 다음 거래일 체크포인트를 라운지에 올립니다.', updatedAt: t,
         },
         {
+          id: 'r-prech', icon: '📈', title: '국장 호재 예비 상승 후보 발굴 (김대리)', when: '평일 07:30 · 08:00 · 12:00 · 17:00 · 19:30', tone: 'loop',
+          note: '직전 1~3일 호재 기사·공시 기반 예비 상승 후보 3~5종목 이상을 발굴해 예비상승 탭에 올립니다.', updatedAt: t,
+        },
+        {
           id: 'r-trial-1128', icon: '🎁', title: '포블로그 체험단 발표 확인', when: '11-28 10:30', tone: 'event',
           note: '발표된 건은 조건과 마감일을 함께 알려드립니다.', updatedAt: t,
         },
@@ -485,9 +489,9 @@
           memo: '찾은 이벤트는 이 보드에 바로 올리기', updatedAt: t - 1,
         },
         {
-          id: 'task-prech', owner: 'pickle3', status: 'waiting', part: 'prech',
-          title: '국장 호재 예비 상승 후보 발굴', due: '평일 · 시간대 조율 중',
-          memo: '직전 1~3일 호재 → 📈 국장·미장 탭 예비상승에 게시', updatedAt: t,
+          id: 'task-prech', owner: 'pickle3', status: 'working', part: 'prech',
+          title: '국장 호재 예비 상승 후보 발굴', due: '평일 07:30 · 08:00 · 12:00 · 17:00 · 19:30',
+          memo: '직전 1~3일 호재 → 📈 국장·미장 탭 예비상승에 게시 (1일 5회)', updatedAt: t,
         },
       ],
       messages: [
