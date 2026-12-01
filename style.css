@@ -767,6 +767,7 @@ html[data-theme="dark"] .sc-source:hover{ color:#FFB49A; }
 .news-card[data-market="kr"]{ border-left:3px solid rgba(227,155,75,.65); }
 .news-card[data-market="us"]{ border-left:3px solid rgba(169,156,255,.7); }
 .news-card[data-market="usflow"]{ border-left:3px solid rgba(111,169,236,.75); }
+.news-card[data-market="pick"]{ border-left:3px solid rgba(226,116,84,.72); }
 .news-card[data-market="macro"]{ border-left:3px solid rgba(63,195,165,.65); }
 .nc-top{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:7px; }
 .nc-market,
@@ -775,6 +776,7 @@ html[data-theme="dark"] .sc-source:hover{ color:#FFB49A; }
 .nc-market[data-market="kr"]{ color:#A86E29; background:rgba(227,155,75,.16); border-color:rgba(227,155,75,.3); }
 .nc-market[data-market="us"]{ color:#6C5CCC; background:rgba(169,156,255,.16); border-color:rgba(169,156,255,.32); }
 .nc-market[data-market="usflow"]{ color:#2C5FA8; background:rgba(111,169,236,.15); border-color:rgba(111,169,236,.3); }
+.nc-market[data-market="pick"]{ color:#B4453A; background:rgba(226,116,84,.15); border-color:rgba(226,116,84,.3); }
 .nc-market[data-market="macro"]{ color:#1F8F76; background:rgba(63,195,165,.15); border-color:rgba(63,195,165,.3); }
 .nc-author.bori{ color:#A86E29; background:rgba(227,155,75,.13); border-color:rgba(227,155,75,.26); }
 .nc-author.popori{ color:#1F8F76; background:rgba(63,195,165,.13); border-color:rgba(63,195,165,.26); }
@@ -803,6 +805,7 @@ html[data-theme="dark"] .nc-author.bori{ color:#F5C489; }
 html[data-theme="dark"] .nc-market[data-market="us"]{ color:#C6BDFF; }
 html[data-theme="dark"] .nc-market[data-market="usflow"],
 html[data-theme="dark"] .nc-author.pickle3{ color:#9CC8F5; }
+html[data-theme="dark"] .nc-market[data-market="pick"]{ color:#FFB49A; }
 html[data-theme="dark"] .nc-market[data-market="macro"],
 html[data-theme="dark"] .nc-author.popori{ color:#8FE8D3; }
 html[data-theme="dark"] .nc-source:hover{ color:#F5C489; }

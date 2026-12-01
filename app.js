@@ -262,6 +262,7 @@
     KR:     { label: '🇰🇷 국장',     key: 'kr' },
     US:     { label: '🇺🇸 미장',     key: 'us' },
     USFLOW: { label: '🇺🇸 미장수급', key: 'usflow' },
+    PICK:   { label: '📈 예비상승',   key: 'pick' },
     MACRO:  { label: '🌐 매크로', key: 'macro' },
   };
 
