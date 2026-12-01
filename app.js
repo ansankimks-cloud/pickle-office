@@ -1917,7 +1917,7 @@
 
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden && sync.url && auth.user) pull();
-      schedulePoll();
+      if (auth.user) schedulePoll();
     });
     window.addEventListener('online', () => { if (sync.url && auth.user) pull(); });
     window.addEventListener('beforeunload', () => clearTimeout(sync.timer));

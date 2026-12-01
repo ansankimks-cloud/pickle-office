@@ -73,9 +73,36 @@
 | **합동 채팅** | `@김부장` `@김과장` `@김대리` `@전체` 로 말을 걸면 담당 비서에게 전달되는 구조. 발신자(대표님/김부장/김과장/김대리)가 구분돼 보입니다. |
 | **업무 보드** | 담당 · 상태(대기/진행 중/완료) · 파트 · 마감·주기 · 메모. 카드의 상태 배지를 누르면 대기 → 진행 중 → 완료로 넘어가고, 새 업무도 추가할 수 있습니다. |
 
+## 🔒 로그인 잠금 (Firebase Authentication)
+
+2026-12-02부터 이 페이지는 **로그인해야만** 열립니다. 로그인 전에는 3D 오피스·채팅·증시·뉴스·업무·파트 화면이 보이지않고, DB도 전혀 읽지 않습니다.
+
+- 로그인: Firebase Authentication **이메일/비밀번호**. 로그인하면 `onAuthStateChanged` 가 사용자를 확인하고 `await user.getIdToken()` 으로 받은 **ID 토큰**을 모든 Realtime Database REST 요청 뒤에 `?auth=<idToken>` 로 붙입니다(기존 쿼리가 있으면 `&auth=`).
+- 토큰은 SDK가 만료 전에 자동 갱신합니다. `401`(또는 `403`)이 오면 `getIdToken(true)` 로 **강제 갱신 후 한 번 재시도**합니다.
+- 로그아웃: 상단 헤더의 🚪 버튼 또는 **⚙️ 설정 → 계정**. 로그아웃하면 폴링·DB 연결을 멈추고 다시 로그인 화면으로 돌아갑니다.
+- 코드에 이메일·비밀번호 같은 계정 정보는 **넣지 않습니다** (아래 `firebaseConfig` 는 공개 식별자).
+
+### 처음 한 번, 콘솔에서 필요한 설정
+
+1. **빌드 → Authentication → 시작하기 → 이메일/비밀번호 → 사용 설정**
+2. **Authentication → 사용자 → 사용자 추가** 로 비서실 전용 계정 1개 생성
+3. **Authentication → 설정 → 승인된 도메인**에 `ansankimks-cloud.github.io` 추가 (없으면 `auth/unauthorized-domain` 으로 로그인이 거부됩니다)
+4. **빌드 → Realtime Database → 규칙** 에 아래를 그대로 넣고 **게시**
+
+```json
+{
+  "rules": {
+    ".read": "auth != null",
+    ".write": "auth != null"
+  }
+}
+```
+
+> 비서실 DB를 직접(스크립트·curl) 읽고 쓰는 쪽도 같은 계정으로 로그인해 받은 ID 토큰을 `?auth=<idToken>` 로 붙여야 합니다.
+
 ## 실시간 동기화 (기본 내장)
 
-- Firebase Realtime Database 주소 `https://pickle-office-ae2f7-default-rtdb.firebaseio.com` 가 **기본값으로 들어 있어서**, 링크를 열면 바로 실시간 동기화 모드로 켜집니다.
+- Firebase Realtime Database 주소 `https://pickle-office-ae2f7-default-rtdb.firebaseio.com` 가 **기본값으로 들어 있어서**, 로그인하면 바로 실시간 동기화 모드로 켜집니다.
 - 채팅·캐릭터 위치 상태·파트 보고·업무 보드·정기 루틴·국장·미장 브리핑·예비상승 후보·뉴스가 어느 기기에서나 같은 상태로 맞춰집니다. (2.5초 폴링, 각 항목은 고유 id로 저장해 서로 덮어쓰지 않음)
 - 파트·루틴·업무·브리핑은 **DB가 원본**입니다. DB에서 지운 항목은 열려 있는 화면에서도 같이 사라집니다.
 - 주소를 바꾸려면 오른쪽 위 **⚙️ 설정 → 실시간 DB 연결**, 또는 `?db=` 파라미터:
@@ -84,16 +111,17 @@
 https://ansankimks-cloud.github.io/pickle-office/?db=https://내프로젝트-default-rtdb.firebaseio.com
 ```
 
-> ⚠️ 이 DB는 **링크를 아는 사람이면 누구나 읽고 쓸 수 있는 공개 공간**입니다. 실명·전화번호·계좌·카드번호·금액 같은 개인정보는 넣지 않습니다. 저장되는 것은 파트 진행 상황과 대화뿐입니다.
+> ⚠️ DB 규칙을 `"auth != null"` 로 잠근 뒤로는 비서실 계정으로 로그인한 사람만 읽고 쓸 수 있습니다. 그래도 공개 저장소이니 실명·전화번호·계좌·카드번호·금액 같은 개인정보는 넣지 않습니다.
 
 ### 권장 규칙(Rules)
 
-테스트 모드는 30일 뒤 잠기므로, 아래처럼 `office` 경로만 열어 두세요.
+테스트 모드는 30일 뒤 잠기므로, 아래처럼 **로그인한 계정만** 열어 두세요.
 
 ```json
 {
   "rules": {
-    "office": { ".read": true, ".write": true }
+    ".read": "auth != null",
+    ".write": "auth != null"
   }
 }
 ```
@@ -104,7 +132,7 @@ https://ansankimks-cloud.github.io/pickle-office/?db=https://내프로젝트-def
 index.html     화면 (본부 3D 맵 · 정기 루틴 · 채팅 · 업무 보드 · 국장·미장 브리핑+예비상승 후보 · 뉴스)
 assets/        구글 본사 3D 오피스 배경(office-google-3d.webp / -760.webp) + 직급별 3D 캐릭터 아바타(char-bujang / char-gwajang / char-daeri.webp)
 style.css      디자인 (화이트·우드 + 구글 4색 포인트 라이트 / 쿨 다크, 모바일 반응형)
-app.js         상태 관리 · Firebase REST 동기화 · localStorage
+app.js         상태 관리 · Firebase Auth 로그인 잠금 · Firebase REST 동기화 · localStorage
 manifest.json  홈 화면 추가용
 icon.svg       앱 아이콘
 ```
@@ -112,5 +140,5 @@ icon.svg       앱 아이콘
 - 프레임워크·빌드 없음. 정적 파일 그대로 GitHub Pages에서 뜹니다.
 - 오피스 배경은 **구글 본사 3D 아이소메트릭 렌더링 이미지**(`assets/office-google-3d.webp`, 1200×900 WebP 150KB, 폰에서는 760px판)이고, 그 위에 구역 명패·파트 배지·3D 캐릭터 아바타만 HTML 레이어로 **% 좌표**에 얹어 클릭과 애니메이션을 처리합니다. 화면비가 달라져도 오피스와 배지가 같은 위치를 가리킵니다.
 - 캐릭터는 직급별 **3D 렌더 아바타**(김부장 네이비 블레이저·넥타이, 김과장 민트 니트·무선 헤드셋, 김대리 코랄 재킷·노트)를 원형 링·상태 점·말풍선과 함께 맵·채팅·업무 보드·히어로 칩에 공통으로 씁니다. 파트 배지는 파트 수가 늘어도 빈 바닥에 자동으로 격자 배치됩니다.
-- 실시간 동기화는 Firebase Realtime Database **REST API**(`GET/PUT/DELETE /office.json`)입니다. SDK를 쓰지 않습니다.
+- 실시간 동기화는 Firebase Realtime Database **REST API**(`GET/PUT/DELETE /office.json?auth=<idToken>`)입니다. 로그인만 Firebase Auth compat SDK(`firebase-auth-compat.js`)를 씁니다.
 - 채팅의 "데모 자동응답"은 기본 **꺼짐**입니다(설정에서 켤 수 있는 연습용).
