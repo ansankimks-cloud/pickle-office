@@ -437,7 +437,7 @@ html[data-theme="dark"] .routine-eyebrow{ color:#F0BE7E; }
   color:#2E6B4E; background:rgba(59,174,124,.14); border:1px solid rgba(59,174,124,.26);
 }
 html[data-theme="dark"] .rt-state{ color:#8CDFB8; }
-.routine[data-state="stopped"]{ opacity:.7; }
+.routine[data-state="stopped"] .rt-title{ color:var(--muted); }
 .routine[data-state="stopped"] .rt-state{
   color:#8A6A4A; background:rgba(138,106,74,.12); border-color:rgba(138,106,74,.24);
 }
