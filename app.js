@@ -41,7 +41,7 @@
   const AGENTS = {
     bori:    { name: '김부장',  av: '부', img: 'assets/char-bujang.webp',  tone: '부장', role: '메인 비서 · 지휘실',        home: 'command' },
     popori:  { name: '김과장',  av: '과', img: 'assets/char-gwajang.webp', tone: '과장', role: '보조 비서 · 리서치',        home: 'research' },
-    pickle3: { name: '김대리',  av: '김', img: 'assets/char-daeri.webp',   tone: '대리', role: '국장 호재 · 예비 상승 후보', home: 'spare' },
+    pickle3: { name: '김대리',  av: '김', img: 'assets/char-daeri.webp',   tone: '대리', role: '국장 예비상승 · 미장 수급', home: 'spare' },
   };
 
   const TASK_STATUS = {
@@ -60,11 +60,11 @@
   /* 오피스 맵 배지 위치 (%) — 3D 씬 좌표에서 계산된 값 */
   /* 좁은 화면에서 쓸 짧은 이름 */
   const SHORT_NAME = {
-    usstock: '미장', krstock: '국장', trial: '체험', quiz: '퀴즈', schedule: '일정', research: '리서치', prech: '예비상승',
+    usstock: '미장', usflow: '미장수급', krstock: '국장', trial: '체험', quiz: '퀴즈', schedule: '일정', research: '리서치', prech: '예비상승',
   };
 
   /* 파트 표시 순서 — DB 키 순서와 상관없이 항상 같은 순서로 보이게 */
-  const PART_ORDER = ['krstock', 'usstock', 'prech', 'trial', 'quiz', 'schedule', 'research'];
+  const PART_ORDER = ['krstock', 'usstock', 'usflow', 'prech', 'trial', 'quiz', 'schedule', 'research'];
 
   const BADGE_ANCHOR = {
     /* 구역 라벨 — 각 자리 책상 앞 유리 명패, 라운지·카페 위쪽 핀 */
@@ -106,6 +106,7 @@
       '수주·공시·일정 재료가 있는 종목만 골라 예비 상승 후보로 올릴게요.',
       '김과장 수급 쪽이랑 교차 확인해서 정리해 둘게요.',
       '토스에서 정상 거래되는 종목 위주로 추려 볼게요.',
+      '미장은 30분 단위로 수급 몰리는 대형주랑 이슈 이어서 올릴게요.',
     ],
   };
 
@@ -140,7 +141,11 @@
     { id: 'PICK', label: '📈 예비상승', who: '김대리' },
   ];
   const STOCK_MARKET_LABEL = { KR: '🇰🇷 국장', US: '🇺🇸 미장', PICK: '📈 예비상승' };
-  const SESSION_TONE = { '장전': 'pre', '초반수급': 'early', '장중': 'mid', '마감': 'close', '발굴 기준': 'pick', '호재 스캔': 'pick' };
+  const SESSION_TONE = {
+    '장전': 'pre', '초반수급': 'early', '장중': 'mid', '마감': 'close',
+    '프리마켓': 'pre', '개장수급': 'early', '장중수급': 'mid',
+    '발굴 기준': 'pick', '호재 스캔': 'pick',
+  };
 
   function stockLinks(p) {
     const l = p.links || {};
@@ -341,7 +346,7 @@
       agents: {
         bori:    { room: 'command',  status: 'working', line: '미장 3타임 브리핑 준비 중', updatedAt: t },
         popori:  { room: 'research', status: 'working', line: '국장 수급 브리핑 준비 중', updatedAt: t },
-        pickle3: { room: 'spare',    status: 'working', line: '국장 호재 예비 상승 후보 5회 루틴 가동 중', updatedAt: t },
+        pickle3: { room: 'spare',    status: 'working', line: '국장 예비상승 5회 + 미장 수급 30분 정리 가동 중', updatedAt: t },
       },
       parts: [
         {
@@ -363,6 +368,17 @@
           reports: [
             { at: t - 60 * min, text: '미장 전담 확정 — 평일(월~금) 22:30 브리핑 등록' },
             { at: t - 59 * min, text: '미장 3타임 반영 — 22:30 · 23:45 · 화~토 06:30' },
+          ],
+          updatedAt: t,
+        },
+        {
+          id: 'usflow', icon: '🇺🇸', name: '미장 수급 정리', short: '미장수급', owner: 'pickle3',
+          status: 'working', badge: '🇺🇸 미장 수급',
+          head: '22:30~03:30 30분 단위 수급·이슈',
+          note: '미장 개장 전(22:30·23:00)부터 새벽 03:30까지 30분 단위로 수급이 몰리는 대형주 4~6종목과 핵심 이슈를 정리해 🇺🇸 미장 탭에 올립니다. 김부장의 3타임 브리핑(22:30·23:45·06:30)과 별개로 30분 단위 흐름을 계속 남깁니다.',
+          reports: [
+            { at: t - 20 * min, text: '미장 수급 30분 정리 상시 업무 편성 — 22:30~03:30 11타임' },
+            { at: t - 19 * min, text: '지수·매크로 + 수급 몰리는 대형주 4~6종목·핵심 이슈를 30분 단위로 게시' },
           ],
           updatedAt: t,
         },
@@ -449,6 +465,10 @@
           note: '직전 1~3일 호재 기사·공시 기반 예비 상승 후보 3~5종목 이상을 발굴해 예비상승 탭에 올립니다.', updatedAt: t,
         },
         {
+          id: 'r-usflow', icon: '🇺🇸', title: '미장 수급 대형주·이슈 30분 정리 (김대리)', when: '22:30~03:30 30분 단위 (월~금 밤 · 화~토 새벽)', tone: 'evening',
+          note: '개장 1시간 전(22:30)·30분 전(23:00)부터 새벽 03:30까지 30분 단위로 수급 몰리는 대형주 4~6종목과 핵심 이슈를 정리해 🇺🇸 미장 탭에 올립니다. 서머타임에는 1시간 앞당겨 돌립니다.', updatedAt: t,
+        },
+        {
           id: 'r-trial-1128', icon: '🎁', title: '포블로그 체험단 발표 확인', when: '11-28 10:30', tone: 'event',
           note: '발표된 건은 조건과 마감일을 함께 알려드립니다.', updatedAt: t,
         },
@@ -493,9 +513,14 @@
           title: '국장 호재 예비 상승 후보 발굴', due: '평일 07:30 · 08:00 · 12:00 · 17:00 · 19:30',
           memo: '직전 1~3일 호재 → 📈 국장·미장 탭 예비상승에 게시 (1일 5회)', updatedAt: t,
         },
+        {
+          id: 'task-usflow', owner: 'pickle3', status: 'working', part: 'usflow',
+          title: '미장 수급 대형주·이슈 30분 정리', due: '22:30 · 23:00 · 23:30 · 00:00~03:30 (30분 단위)',
+          memo: '수급 몰리는 대형주 4~6 + 핵심 이슈 → 🇺🇸 미장에 30분 단위 게시 (1일 11회)', updatedAt: t,
+        },
       ],
       messages: [
-        { id: 'msg-open', from: 'system', text: '비서실이 문을 열었어요. 7개 파트가 실시간으로 이어집니다.', at: t - 5000 },
+        { id: 'msg-open', from: 'system', text: '비서실이 문을 열었어요. 8개 파트가 실시간으로 이어집니다.', at: t - 5000 },
         { id: 'msg-b1', from: 'bori', text: '좋은 아침이에요! 미장 프리마켓 브리핑(평일 22:30·23:45) 준비해 둘게요. 10시 30분 체험단 발표 확인도 예약돼 있어요.', at: t - 3000 },
         { id: 'msg-p1', from: 'popori', text: '저는 국장 수급과 새 공공기관 퀴즈·경품 찾아서 업무 보드에 올려둘게요!', at: t - 1800 },
       ],
