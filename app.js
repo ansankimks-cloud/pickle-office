@@ -138,9 +138,14 @@
     { id: 'all', label: '전체' },
     { id: 'KR', label: '🇰🇷 국장', who: '김과장' },
     { id: 'US', label: '🇺🇸 미장', who: '김부장' },
+    { id: 'USFLOW', label: '🇺🇸 미장수급', who: '김대리' },
     { id: 'PICK', label: '📈 예비상승', who: '김대리' },
   ];
-  const STOCK_MARKET_LABEL = { KR: '🇰🇷 국장', US: '🇺🇸 미장', PICK: '📈 예비상승' };
+  const STOCK_MARKET_LABEL = { KR: '🇰🇷 국장', US: '🇺🇸 미장', USFLOW: '🇺🇸 미장수급', PICK: '📈 예비상승' };
+  const DAE_AUTHORS = ['김대리', '피클3', 'pickle3', '김대리(3호)'];
+  const isDaeAuthor = (name) => DAE_AUTHORS.includes(String(name || '').trim());
+  /* 김대리의 미장 30분 수급 정리 = market:US + author:김대리 (또는 market:USFLOW) */
+  const isDaeFlow = (s) => !!s && (s.market === 'USFLOW' || (s.market === 'US' && isDaeAuthor(s.author)));
   const SESSION_TONE = {
     '장전': 'pre', '초반수급': 'early', '장중': 'mid', '마감': 'close',
     '프리마켓': 'pre', '개장수급': 'early', '장중수급': 'mid',
@@ -254,9 +259,10 @@
 
   /* ---------------- 뉴스 상세 브리핑 ---------------- */
   const NEWS_MARKET = {
-    KR:    { label: '🇰🇷 국장',   key: 'kr' },
-    US:    { label: '🇺🇸 미장',   key: 'us' },
-    MACRO: { label: '🌐 매크로', key: 'macro' },
+    KR:     { label: '🇰🇷 국장',     key: 'kr' },
+    US:     { label: '🇺🇸 미장',     key: 'us' },
+    USFLOW: { label: '🇺🇸 미장수급', key: 'usflow' },
+    MACRO:  { label: '🌐 매크로', key: 'macro' },
   };
 
   function defaultNews(t) {
@@ -1109,11 +1115,12 @@
   function stockCardHtml(s) {
     const picks = Array.isArray(s.picks) ? s.picks : [];
     const authorName = String(s.author || '').trim();
-    const isDae = ['김대리', '피클3', 'pickle3', '김대리(3호)'].includes(authorName);
+    const isDae = isDaeAuthor(authorName);
     const isKwa = ['김과장', '뽀리', 'popori'].includes(authorName);
     const who = isDae ? 'pickle3' : isKwa ? 'popori' : 'bori';
     const whoLabel = authorName || (isDae ? '김대리' : isKwa ? '김과장' : '김부장');
-    const market = STOCK_MARKET_LABEL[s.market] || STOCK_MARKET_LABEL.KR;
+    const marketKey = isDaeFlow(s) ? 'USFLOW' : (STOCK_MARKET_LABEL[s.market] ? s.market : 'KR');
+    const market = STOCK_MARKET_LABEL[marketKey];
     const tone = SESSION_TONE[s.session] || 'mid';
     const sources = (Array.isArray(s.sources) ? s.sources : []).filter((x) => x && x.url);
     const pickHtml = picks.map((p) => {
@@ -1133,7 +1140,7 @@
         <div class="pick-links">${links}</div>
       </div>`;
     }).join('');
-    return `<article class="stock-card" data-market="${escapeHtml(s.market || 'KR')}" data-tone="${tone}">
+    return `<article class="stock-card" data-market="${marketKey}" data-tone="${tone}">
       <div class="sc-top">
         <span class="sc-session" data-tone="${tone}">${escapeHtml(s.session || '장중')}</span>
         <span class="sc-author ${who}">${escapeHtml(whoLabel)}</span>
@@ -1147,19 +1154,33 @@
     </article>`;
   }
 
+  function stockMatchesFilter(s, f) {
+    if (!s) return false;
+    if (f === 'all') return true;
+    if (f === 'USFLOW') return isDaeFlow(s);
+    if (f === 'US') return s.market === 'US' && !isDaeAuthor(s.author);
+    if (f === 'PICK') return s.market === 'PICK';
+    return s.market === f;
+  }
+
+  const STOCK_EMPTY = {
+    PICK: '아직 올라온 예비 상승 후보가 없어요.<br>김대리가 호재 스캔해서 올립니다.',
+    USFLOW: '아직 김대리의 미장 수급 정리가 없어요.<br>평일 22:30~다음날 03:30, 30분마다 올라옵니다.',
+    US: '아직 김부장의 미장 브리핑이 없어요.<br>평일 프리마켓·개장·장중·마감에 올라옵니다.',
+    KR: '아직 김과장의 국장 브리핑이 없어요.<br>평일 장전·장중에 올라옵니다.',
+  };
+
   function renderStocks() {
     const box = $('#stockList');
     if (!box) return;
     const all = Array.isArray(state.stocks) ? state.stocks : [];
     const list = all
-      .filter((s) => stocksFilter === 'all' || s.market === stocksFilter)
+      .filter((s) => stockMatchesFilter(s, stocksFilter))
       .slice()
       .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
     box.innerHTML = list.length
       ? list.map(stockCardHtml).join('')
-      : (stocksFilter === 'PICK'
-        ? '<div class="stock-empty">아직 올라온 예비 상승 후보가 없어요.<br>김대리가 호재 스캔해서 올립니다.</div>'
-        : '<div class="stock-empty">아직 쌓인 브리핑이 없어요.<br>평일 장전·장중에 자동으로 올라옵니다.</div>');
+      : `<div class="stock-empty">${STOCK_EMPTY[stocksFilter] || '아직 쌓인 브리핑이 없어요.<br>평일 장전·장중에 자동으로 올라옵니다.'}</div>`;
     const cnt = $('#stockCount');
     if (cnt) cnt.textContent = String(list.length);
   }
@@ -1180,12 +1201,18 @@
   let newsFilter = 'all';
 
   function newsCardHtml(n) {
-    const meta = NEWS_MARKET[n.market] || NEWS_MARKET.KR;
-    const isKwa = ['김과장', '뽀리', 'popori'].includes(String(n.author || '').trim());
-    const who = isKwa ? 'popori' : 'bori';
-    const whoLabel = n.author || (who === 'popori' ? '김과장' : '김부장');
+    const author = String(n.author || '').trim();
+    const isDae = isDaeAuthor(author);
+    const isKwa = ['김과장', '뽀리', 'popori'].includes(author);
+    const who = isDae ? 'pickle3' : isKwa ? 'popori' : 'bori';
+    const whoLabel = author || (isDae ? '김대리' : isKwa ? '김과장' : '김부장');
+    const meta = n.market === 'USFLOW' || (isDae && n.market === 'US')
+      ? NEWS_MARKET.USFLOW
+      : (NEWS_MARKET[n.market] || NEWS_MARKET.KR);
     const tickers = (Array.isArray(n.tickers) ? n.tickers : []).filter(Boolean);
     const sources = (Array.isArray(n.sources) ? n.sources : []).filter((s) => s && s.url);
+    const linkList = sources.length ? sources : (n.url ? [{ label: '원문 기사', url: n.url }] : []);
+    const lead = n.lead || n.summary || '';
     return `<article class="news-card" data-market="${meta.key}">
       <div class="nc-top">
         <span class="nc-market" data-market="${meta.key}">${meta.label}</span>
@@ -1194,11 +1221,19 @@
         <time class="nc-time">${escapeHtml(fmtStockTime(n.updatedAt))}</time>
       </div>
       <h4 class="nc-title">${escapeHtml(n.title || '뉴스 브리핑')}</h4>
-      ${n.lead ? `<p class="nc-lead">${escapeHtml(n.lead)}</p>` : ''}
+      ${lead ? `<p class="nc-lead">${escapeHtml(lead)}</p>` : ''}
       ${n.body ? `<div class="nc-body">${escapeHtml(n.body)}</div>` : ''}
       ${tickers.length ? `<div class="nc-tickers">${tickers.map((t) => `<span class="nc-ticker">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
-      ${sources.length ? `<div class="nc-sources">${sources.map((s) => `<a class="nc-source" href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.label || '참고')} ↗</a>`).join('')}</div>` : ''}
+      ${linkList.length ? `<div class="nc-sources">${linkList.map((s) => `<a class="nc-source" href="${escapeHtml(s.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(s.label || '참고')} ↗</a>`).join('')}</div>` : ''}
     </article>`;
+  }
+
+  function newsMatchesFilter(n, f) {
+    if (!n) return false;
+    if (f === 'all') return true;
+    if (f === 'USFLOW') return n.market === 'USFLOW' || (n.market === 'US' && isDaeAuthor(n.author));
+    if (f === 'US') return n.market === 'US' && !isDaeAuthor(n.author);
+    return n.market === f;
   }
 
   function renderNews() {
@@ -1206,12 +1241,14 @@
     if (!box) return;
     const all = Array.isArray(state.news) ? state.news : [];
     const list = all
-      .filter((n) => newsFilter === 'all' || n.market === newsFilter)
+      .filter((n) => newsMatchesFilter(n, newsFilter))
       .slice()
       .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
     box.innerHTML = list.length
       ? list.map(newsCardHtml).join('')
-      : '<div class="news-empty">아직 이 분류의 뉴스가 없어요.<br>다음 브리핑에서 채워집니다.</div>';
+      : (newsFilter === 'USFLOW'
+        ? '<div class="news-empty">아직 김대리의 미장 이슈 정리가 없어요.<br>30분 수급 정리와 함께 올라옵니다.</div>'
+        : '<div class="news-empty">아직 이 분류의 뉴스가 없어요.<br>다음 브리핑에서 채워집니다.</div>');
     const cnt = $('#newsCount');
     if (cnt) cnt.textContent = String(list.length);
   }
