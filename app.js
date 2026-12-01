@@ -1604,9 +1604,10 @@
     const form = $('#taskForm');
     $('#addTaskBtn').addEventListener('click', () => {
       const open = form.classList.toggle('is-open');
+      form.hidden = !open;   // [hidden] 이 display:none 을 덮어쓰지 않도록 같이 맞춘다
       if (open) $('#tfTitle').focus();
     });
-    $('#tfCancel').addEventListener('click', () => { form.classList.remove('is-open'); form.reset(); });
+    $('#tfCancel').addEventListener('click', () => { form.classList.remove('is-open'); form.hidden = true; form.reset(); });
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const title = $('#tfTitle').value.trim();
@@ -1624,6 +1625,7 @@
       state.tasks.push(task);
       form.reset();
       form.classList.remove('is-open');
+      form.hidden = true;
       commitTask(task);
       toast('업무를 추가했어요');
     });
