@@ -465,8 +465,8 @@
           note: '직전 1~3일 호재 기사·공시 기반 예비 상승 후보 3~5종목 이상을 발굴해 예비상승 탭에 올립니다.', updatedAt: t,
         },
         {
-          id: 'r-usflow', icon: '🇺🇸', title: '미장 수급 대형주·이슈 30분 정리 (김대리)', when: '22:30~03:30 30분 단위 (월~금 밤 · 화~토 새벽)', tone: 'evening',
-          note: '개장 1시간 전(22:30)·30분 전(23:00)부터 새벽 03:30까지 30분 단위로 수급 몰리는 대형주 4~6종목과 핵심 이슈를 정리해 🇺🇸 미장 탭에 올립니다. 서머타임에는 1시간 앞당겨 돌립니다.', updatedAt: t,
+          id: 'r-usflow', icon: '🇺🇸', title: '미장 수급 대형주·이슈 30분 정리 (김대리)', when: '22:30~03:30 · 30분 단위', tone: 'evening',
+          note: '개장 1시간 전(22:30)·30분 전(23:00)부터 새벽 03:30까지(월~금 밤 · 화~토 새벽) 30분 단위로 수급 몰리는 대형주 4~6종목과 핵심 이슈를 정리해 🇺🇸 미장 탭에 올립니다. 서머타임에는 1시간 앞당겨 돌립니다.', updatedAt: t,
         },
         {
           id: 'r-trial-1128', icon: '🎁', title: '포블로그 체험단 발표 확인', when: '11-28 10:30', tone: 'event',
@@ -930,12 +930,19 @@
     }
   }
 
+  /* 정기 루틴 표시 순서 — DB 키 순서와 상관없이 아침→장전→국장→라운지→예비상승→미장 수급→이벤트 순 */
+  const ROUTINE_ORDER = ['r-brief', 'r-usmarket', 'r-krmarket', 'r-krmarket-lounge', 'r-prech', 'r-usflow', 'r-trial-1128', 'r-trial-1130'];
+
   /* ---------------- rendering: routines ---------------- */
   function renderRoutines() {
     const list = $('#routineList');
     if (!list) return;
     list.innerHTML = '';
-    state.routines.forEach((r) => {
+    const rank = (r) => {
+      const i = ROUTINE_ORDER.indexOf(r.id);
+      return i < 0 ? ROUTINE_ORDER.length : i;
+    };
+    state.routines.slice().sort((a, b) => rank(a) - rank(b)).forEach((r) => {
       const li = document.createElement('li');
       li.className = 'routine';
       li.dataset.tone = r.tone || 'morning';
