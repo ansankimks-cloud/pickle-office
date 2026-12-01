@@ -15,6 +15,17 @@
 
   const DEFAULT_DB_URL = 'https://pickle-office-ae2f7-default-rtdb.firebaseio.com';
   const DB_PATH = '/office';
+
+  /* Firebase 프로젝트 설정 (공개 식별자입니다. 이메일·비밀번호 같은 계정 정보는 절대 넣지 않습니다) */
+  const FIREBASE_CONFIG = {
+    apiKey: 'AIzaSyDFCFidtLBhFIooQVz-f-PwyCmsnr98PIs',
+    authDomain: 'pickle-office-ae2f7.firebaseapp.com',
+    databaseURL: 'https://pickle-office-ae2f7-default-rtdb.firebaseio.com',
+    projectId: 'pickle-office-ae2f7',
+    storageBucket: 'pickle-office-ae2f7.firebasestorage.app',
+    messagingSenderId: '816992471043',
+    appId: '1:816992471043:web:6a988ef2f4ec5efb6f6636',
+  };
   const POLL_VISIBLE = 2500;
   const POLL_HIDDEN = 15000;
   const MAX_MESSAGES = 240;
@@ -545,6 +556,11 @@
   const sync = { url: '', timer: null, inflight: 0, mode: 'demo', note: '' };
   let writeChain = Promise.resolve();
 
+  /* 로그인 세션 — 인증 전에는 DB를 읽지도 쓰지도 않습니다 */
+  const auth = { user: null, token: '', mode: 'out' };
+  let fbAuth = null;
+  let officeStarted = false;
+
   function loadLocal() {
     try {
       const raw = localStorage.getItem(LS_STATE);
@@ -586,23 +602,55 @@
   }
   function fbUrl(path) { return `${sync.url}${DB_PATH}${path}.json`; }
 
+  /* URL 뒤에 ?auth=<idToken> 을 안전하게 붙입니다 (이미 ?가 있으면 &auth=) */
+  function withAuth(url, token) {
+    if (!token) return url;
+    return `${url}${url.includes('?') ? '&' : '?'}auth=${encodeURIComponent(token)}`;
+  }
+
+  async function freshToken(force = false) {
+    if (!auth.user) throw new Error('로그인이 필요합니다');
+    if (force || !auth.token) auth.token = await auth.user.getIdToken(force);
+    return auth.token;
+  }
+
+  /* 모든 RTDB 요청은 로그인 토큰을 붙여 보내고, 401/403이면 토큰을 강제 갱신해 한 번만 재시도합니다. */
+  async function fbFetch(url, opts = {}) {
+    const token = await freshToken();
+    let res = await fetch(withAuth(url, token), opts);
+    if (res.status === 401 || res.status === 403) {
+      let next = '';
+      try { next = await freshToken(true); } catch { next = ''; }
+      if (next && next !== token) res = await fetch(withAuth(url, next), opts);
+    }
+    return res;
+  }
+
+  function authLost() {
+    authStatus('로그인이 만료됐어요. 다시 로그인해 주세요.', 'err');
+    if (fbAuth) fbAuth.signOut().catch(() => {});
+  }
+
   async function fbGet() {
-    const res = await fetch(`${sync.url}${DB_PATH}.json`, { cache: 'no-store' });
-    if (res.status === 401 || res.status === 403) throw new Error('권한 없음 · DB 규칙 확인');
+    const res = await fbFetch(`${sync.url}${DB_PATH}.json`, { cache: 'no-store' });
+    if (res.status === 401) { authLost(); throw new Error('로그인이 만료됐어요'); }
+    if (res.status === 403) throw new Error('권한 없음 · 비서실 계정으로 로그인했는지 확인');
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return res.json();
   }
   async function fbPut(path, value) {
-    const res = await fetch(fbUrl(path), {
+    const res = await fbFetch(fbUrl(path), {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(value),
     });
+    if (res.status === 401) { authLost(); throw new Error('로그인이 만료됐어요'); }
     if (!res.ok) throw new Error(`저장 실패 HTTP ${res.status}`);
     return true;
   }
   async function fbDelete(path) {
-    const res = await fetch(fbUrl(path), { method: 'DELETE' });
+    const res = await fbFetch(fbUrl(path), { method: 'DELETE' });
+    if (res.status === 401) { authLost(); throw new Error('로그인이 만료됐어요'); }
     if (!res.ok) throw new Error(`삭제 실패 HTTP ${res.status}`);
     return true;
   }
@@ -626,7 +674,7 @@
   }
 
   function enqueue(fn) {
-    if (!sync.url) return;
+    if (!sync.url || !auth.user) return;
     writeChain = writeChain.then(async () => {
       sync.inflight++;
       try {
@@ -641,7 +689,7 @@
   }
 
   async function pull() {
-    if (!sync.url || sync.inflight > 0) return;
+    if (!sync.url || sync.inflight > 0 || !auth.user) return;
     try {
       const data = await fbGet();
       if (data === null || (data && Object.keys(data).length === 0)) {
@@ -791,6 +839,10 @@
   }
 
   async function connectDb(url, { silent = false } = {}) {
+    if (!auth.user) {
+      if (!silent) toast('로그인한 뒤에 DB를 연결할 수 있어요');
+      return false;
+    }
     const clean = normalizeDbUrl(url);
     if (!clean) {
       if (!silent) toast('주소 형식이 올바르지 않아요');
@@ -1537,6 +1589,8 @@
     localStorage.setItem(LS_THEME, theme);
     const btn = $('#themeBtn');
     if (btn) btn.textContent = theme === 'dark' ? '🌙' : '☀️';
+    const gateBtn = $('#authThemeBtn');
+    if (gateBtn) gateBtn.textContent = theme === 'dark' ? '🌙' : '☀️';
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', theme === 'dark' ? '#1A130E' : '#FBF3E7');
   }
@@ -1665,6 +1719,184 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
   }
 
+  /* ---------------- 로그인 잠금 (Firebase Authentication) ---------------- */
+  const AUTH_ERRORS = {
+    'auth/invalid-email': '이메일 형식이 올바르지 않아요.',
+    'auth/missing-password': '비밀번호를 입력해 주세요.',
+    'auth/user-not-found': '이메일 또는 비밀번호가 맞지 않아요.',
+    'auth/wrong-password': '이메일 또는 비밀번호가 맞지 않아요.',
+    'auth/invalid-credential': '이메일 또는 비밀번호가 맞지 않아요.',
+    'auth/invalid-login-credentials': '이메일 또는 비밀번호가 맞지 않아요.',
+    'auth/user-disabled': '이 계정은 사용 중지 상태예요.',
+    'auth/too-many-requests': '시도가 너무 많아요. 잠시 뒤에 다시 시도해 주세요.',
+    'auth/network-request-failed': '네트워크에 연결하지 못했어요. 연결을 확인해 주세요.',
+    'auth/operation-not-allowed': 'Firebase 콘솔에서 이메일/비밀번호 로그인이 아직 꺼져 있어요.',
+    'auth/configuration-not-found': 'Firebase Authentication이 아직 설정되지 않았어요. 콘솔 → Authentication → 시작하기.',
+    'auth/unauthorized-domain': '이 사이트 주소가 승인된 도메인에 없어요. 콘솔 → Authentication → 설정 → 승인된 도메인에 ansankimks-cloud.github.io 추가가 필요해요.',
+    'auth/admin-restricted-operation': '이 로그인 방식이 콘솔에서 막혀 있어요.',
+    'auth/internal-error': 'Firebase 응답이 없어요. 잠시 뒤 다시 시도해 주세요.',
+  };
+
+  function authStatus(text, kind = '') {
+    const el = $('#authStatus');
+    if (!el) return;
+    el.textContent = text || '';
+    el.className = 'auth-status' + (kind ? ' ' + kind : '');
+  }
+
+  function setGateBusy(busy) {
+    const btn = $('#authSubmit');
+    if (btn) { btn.disabled = busy; btn.textContent = busy ? '확인 중…' : '로그인'; }
+    const email = $('#authEmail');
+    const pw = $('#authPassword');
+    if (email) email.disabled = busy;
+    if (pw) pw.disabled = busy;
+  }
+
+  function updateAccountUi() {
+    const mail = auth.user ? (auth.user.email || '(이메일 없음)') : '';
+    const box = $('#accountEmail');
+    if (box) box.textContent = mail || '—';
+    const outBtn = $('#logoutBtn');
+    if (outBtn) outBtn.hidden = !auth.user;
+    const outBtn2 = $('#accountLogout');
+    if (outBtn2) outBtn2.disabled = !auth.user;
+  }
+
+  async function signInWithEmail(email, password) {
+    if (!fbAuth) {
+      authStatus('로그인 모듈을 불러오지 못했어요. 새로고침해 주세요.', 'err');
+      return;
+    }
+    setGateBusy(true);
+    authStatus('로그인 확인 중…');
+    try {
+      await fbAuth.signInWithEmailAndPassword(email, password);
+      // 성공하면 onAuthStateChanged 가 비서실을 엽니다
+    } catch (err) {
+      const code = String((err && err.code) || '');
+      authStatus(AUTH_ERRORS[code] || `로그인하지 못했어요${code ? ` (${code})` : ''}`, 'err');
+      setGateBusy(false);
+    }
+  }
+
+  async function signOutUser() {
+    if (!fbAuth) return;
+    try {
+      await fbAuth.signOut();
+      toast('로그아웃했어요');
+    } catch {
+      toast('로그아웃하지 못했어요. 잠시 뒤 다시 시도해 주세요.');
+    }
+  }
+
+  function setupAuth() {
+    const form = $('#authForm');
+    if (form) {
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const email = String($('#authEmail').value || '').trim();
+        const pw = String($('#authPassword').value || '');
+        if (!email || !pw) { authStatus('이메일과 비밀번호를 넣어 주세요.', 'err'); return; }
+        signInWithEmail(email, pw);
+      });
+    }
+    const gateTheme = $('#authThemeBtn');
+    if (gateTheme) {
+      gateTheme.addEventListener('click', () => {
+        applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+      });
+    }
+    const outBtn = $('#logoutBtn');
+    if (outBtn) outBtn.addEventListener('click', signOutUser);
+    const outBtn2 = $('#accountLogout');
+    if (outBtn2) {
+      outBtn2.addEventListener('click', () => {
+        const dlg = $('#settingsDialog');
+        if (dlg && dlg.open) dlg.close();
+        signOutUser();
+      });
+    }
+  }
+
+  /* 로그인 성공 후에만 화면을 그리고 DB에 연결합니다 */
+  function startOffice() {
+    if (officeStarted) return;
+    officeStarted = true;
+    renderAll();
+    saveLocal();
+
+    const param = new URLSearchParams(location.search).get('db');
+    const saved = localStorage.getItem(LS_DB);
+    const url = normalizeDbUrl(param || saved || DEFAULT_DB_URL);
+    if (url && url !== saved) localStorage.setItem(LS_DB, url);
+    if (url) connectDb(url, { silent: true });
+    else setDbMode('demo');
+  }
+
+  function stopOffice() {
+    officeStarted = false;
+    clearTimeout(sync.timer);
+    sync.url = '';
+    sync.inflight = 0;
+    sync.mode = 'demo';
+    ['#isoLayer', '#routineList', '#messages', '#taskList', '#partsList', '#stockList', '#newsList']
+      .forEach((sel) => { const el = $(sel); if (el) el.innerHTML = ''; });
+    closeSheet();
+  }
+
+  function onAuth(user) {
+    const prev = auth.mode;
+    auth.user = user || null;
+    auth.mode = user ? 'in' : 'out';
+    updateAccountUi();
+
+    if (user) {
+      setGateBusy(false);
+      authStatus('');
+      document.body.dataset.auth = 'in';
+      user.getIdToken().then((t) => { auth.token = t; }).catch(() => {});
+      startOffice();
+    } else {
+      if (prev === 'in') stopOffice();
+      auth.token = '';
+      document.body.dataset.auth = 'out';
+      setGateBusy(false);
+      if (prev === 'in') authStatus('로그아웃했어요. 다시 들어오려면 로그인해 주세요.');
+    }
+  }
+
+  function startAuth() {
+    if (typeof firebase === 'undefined' || typeof firebase.initializeApp !== 'function') {
+      setGateBusy(false);
+      document.body.dataset.auth = 'out';
+      authStatus('로그인 모듈을 불러오지 못했어요. 네트워크를 확인하고 새로고침해 주세요.', 'err');
+      return;
+    }
+    try {
+      if (!firebase.apps || !firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+      fbAuth = firebase.auth();
+      if (firebase.auth.Auth && firebase.auth.Auth.Persistence) {
+        fbAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(() => {});
+      }
+      // 토큰은 만료 전에 SDK가 자동 갱신합니다
+      fbAuth.onIdTokenChanged((u) => {
+        if (!u) { auth.token = ''; return; }
+        auth.user = u;
+        u.getIdToken().then((t) => { auth.token = t; }).catch(() => {});
+      });
+      fbAuth.onAuthStateChanged((u) => onAuth(u), (err) => {
+        setGateBusy(false);
+        document.body.dataset.auth = 'out';
+        authStatus('로그인 상태를 확인하지 못했어요: ' + ((err && err.message) || err), 'err');
+      });
+    } catch (err) {
+      setGateBusy(false);
+      document.body.dataset.auth = 'out';
+      authStatus('로그인을 시작하지 못했어요: ' + ((err && err.message) || err), 'err');
+    }
+  }
+
   /* ---------------- boot ---------------- */
   function boot() {
     applyTheme(localStorage.getItem(LS_THEME)
@@ -1679,25 +1911,20 @@
     setupNav();
     setupStocks();
     setupNews();
+    setupAuth();
     tickClock();
     setInterval(tickClock, 20000);
 
-    renderAll();
-    saveLocal();
-
-    const param = new URLSearchParams(location.search).get('db');
-    const saved = localStorage.getItem(LS_DB);
-    const url = normalizeDbUrl(param || saved || DEFAULT_DB_URL);
-    if (url && url !== saved) localStorage.setItem(LS_DB, url);
-    if (url) connectDb(url, { silent: true });
-    else setDbMode('demo');
-
     document.addEventListener('visibilitychange', () => {
-      if (!document.hidden && sync.url) pull();
+      if (!document.hidden && sync.url && auth.user) pull();
       schedulePoll();
     });
-    window.addEventListener('online', () => { if (sync.url) pull(); });
+    window.addEventListener('online', () => { if (sync.url && auth.user) pull(); });
     window.addEventListener('beforeunload', () => clearTimeout(sync.timer));
+
+    // 인증 상태 확인이 끝날 때까지는 로그인 화면만 보여 줍니다
+    setGateBusy(true);
+    startAuth();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

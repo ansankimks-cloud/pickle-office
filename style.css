@@ -1034,3 +1034,87 @@ html[data-theme="dark"] .toast{ background:#F7E6CE; color:#2A1E15; }
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{ animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; }
 }
+
+/* ==========================================================================
+   로그인 잠금 (Firebase Authentication) — 인증 전에는 이 화면만 보입니다
+   ========================================================================== */
+body[data-auth="out"] .topbar,
+body[data-auth="out"] .layout,
+body[data-auth="out"] .bottom-nav,
+body[data-auth="out"] .sheet-wrap{ display:none !important; }
+body[data-auth="in"] .auth-gate{ display:none !important; }
+
+.auth-gate{
+  position:relative; z-index:20;
+  min-height:100dvh;
+  display:grid; place-items:center;
+  padding:calc(26px + var(--safe-t)) 18px calc(26px + var(--safe-b));
+}
+.auth-card{
+  width:100%; max-width:396px;
+  display:flex; flex-direction:column; gap:17px;
+  padding:26px 22px 18px;
+  background:var(--panel-solid);
+  border:1px solid var(--line);
+  border-radius:var(--radius-xl);
+  box-shadow:var(--shadow);
+  animation:authIn .45s var(--ease) both;
+}
+@keyframes authIn{ from{ opacity:0; transform:translateY(10px) scale(.985) } to{ opacity:1; transform:none } }
+
+.auth-brand{ display:flex; align-items:center; gap:12px; }
+.auth-brand .auth-mark{
+  width:46px; height:46px; flex:none; display:grid; place-items:center;
+  border-radius:15px; border:1px solid var(--line);
+  background:linear-gradient(155deg, rgba(26,115,232,.16), rgba(52,168,83,.15) 60%, rgba(251,188,5,.16));
+  color:var(--text);
+}
+.auth-brand .auth-mark svg{ width:25px; height:25px; }
+.auth-brand h1{ font-size:17px; font-weight:800; letter-spacing:-.035em; }
+.auth-brand p{ margin-top:2px; font-size:11.5px; color:var(--muted); line-height:1.45; }
+
+.auth-form{ display:flex; flex-direction:column; gap:11px; }
+.auth-field{ display:flex; flex-direction:column; gap:6px; }
+.auth-field span{ font-size:11px; font-weight:800; color:var(--text-2); }
+.auth-field input{
+  width:100%; font:inherit; font-size:14px; padding:12px 13px;
+  border-radius:13px; border:1px solid var(--line-2);
+  background:var(--panel-2); color:var(--text);
+}
+.auth-field input::placeholder{ color:var(--muted); }
+.auth-field input:focus{
+  outline:none; border-color:var(--g-blue);
+  box-shadow:0 0 0 3px rgba(26,115,232,.16);
+}
+.auth-field input:disabled{ opacity:.6; }
+.auth-submit{
+  margin-top:3px; width:100%; padding:13px 16px; cursor:pointer;
+  border:0; border-radius:14px; font-size:14px; font-weight:800; color:#fff;
+  background:linear-gradient(135deg, var(--g-blue), #2E7BF6 55%, var(--g-green));
+  box-shadow:0 16px 32px -20px rgba(26,115,232,.9);
+  transition:transform .18s var(--ease), filter .18s var(--ease);
+}
+.auth-submit:hover{ filter:brightness(1.05); }
+.auth-submit:active{ transform:scale(.985); }
+.auth-submit:disabled{ opacity:.62; cursor:default; filter:none; }
+
+.auth-status{ min-height:17px; font-size:11.5px; font-weight:700; color:var(--muted); line-height:1.5; }
+.auth-status.err{ color:var(--danger); }
+
+.auth-foot{
+  display:flex; align-items:center; gap:8px;
+  padding-top:13px; border-top:1px dashed var(--line);
+}
+.auth-foot span{ font-size:10.5px; color:var(--muted); }
+.auth-theme{
+  margin-left:auto; flex:none; width:31px; height:31px; cursor:pointer;
+  border:1px solid var(--line); border-radius:10px; background:transparent;
+  font-size:13px; transition:background .18s var(--ease);
+}
+.auth-theme:hover{ background:var(--panel-2); }
+
+@media (max-width:430px){
+  .auth-card{ padding:22px 18px 15px; gap:15px; border-radius:24px; }
+  .auth-brand h1{ font-size:16px; }
+  .auth-submit{ padding:12px 14px; }
+}
