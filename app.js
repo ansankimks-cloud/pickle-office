@@ -137,11 +137,11 @@
   const STOCK_FILTERS = [
     { id: 'all', label: '전체' },
     { id: 'KR', label: '🇰🇷 국장', who: '김과장' },
-    { id: 'US', label: '🇺🇸 미장', who: '김부장' },
-    { id: 'USFLOW', label: '🇺🇸 미장수급', who: '김대리' },
+    { id: 'US', label: '🇺🇸 미장', who: '김부장 (기존)' },
+    { id: 'USFLOW', label: '🇺🇸 미장', who: '김대리 (전담)' },
     { id: 'PICK', label: '📈 예비상승', who: '김대리' },
   ];
-  const STOCK_MARKET_LABEL = { KR: '🇰🇷 국장', US: '🇺🇸 미장', USFLOW: '🇺🇸 미장수급', PICK: '📈 예비상승' };
+  const STOCK_MARKET_LABEL = { KR: '🇰🇷 국장', US: '🇺🇸 미장', USFLOW: '🇺🇸 미장 수급', PICK: '📈 예비상승' };
   const DAE_AUTHORS = ['김대리', '피클3', 'pickle3', '김대리(3호)'];
   const isDaeAuthor = (name) => DAE_AUTHORS.includes(String(name || '').trim());
   /* 김대리의 미장 30분 수급 정리 = market:US + author:김대리 (또는 market:USFLOW) */
@@ -261,7 +261,7 @@
   const NEWS_MARKET = {
     KR:     { label: '🇰🇷 국장',     key: 'kr' },
     US:     { label: '🇺🇸 미장',     key: 'us' },
-    USFLOW: { label: '🇺🇸 미장수급', key: 'usflow' },
+    USFLOW: { label: '🇺🇸 미장 수급', key: 'usflow' },
     PICK:   { label: '📈 예비상승',   key: 'pick' },
     MACRO:  { label: '🌐 매크로', key: 'macro' },
   };
@@ -951,8 +951,10 @@
     };
     state.routines.slice().sort((a, b) => rank(a) - rank(b)).forEach((r) => {
       const li = document.createElement('li');
+      const stopped = r.status === 'stopped';
       li.className = 'routine';
       li.dataset.tone = r.tone || 'morning';
+      if (stopped) li.dataset.state = 'stopped';
       li.innerHTML = `
         <span class="rt-ico">${escapeHtml(r.icon || '•')}</span>
         <div class="rt-body">
@@ -960,7 +962,7 @@
           <div class="rt-line"><span class="rt-when">${escapeHtml(r.when || '')}</span></div>
           ${r.note ? `<p class="rt-note">${escapeHtml(r.note)}</p>` : ''}
         </div>
-        <span class="rt-state">가동</span>`;
+        <span class="rt-state">${stopped ? '중지' : '가동'}</span>`;
       list.appendChild(li);
     });
   }
@@ -1166,8 +1168,8 @@
 
   const STOCK_EMPTY = {
     PICK: '아직 올라온 예비 상승 후보가 없어요.<br>김대리가 호재 스캔해서 올립니다.',
-    USFLOW: '아직 김대리의 미장 수급 정리가 없어요.<br>평일 22:30~다음날 03:30, 30분마다 올라옵니다.',
-    US: '아직 김부장의 미장 브리핑이 없어요.<br>평일 프리마켓·개장·장중·마감에 올라옵니다.',
+    USFLOW: '아직 김대리의 미장 수급 정리가 없어요.<br>평일 22:30~다음날 03:30 30분마다, 06:30 마감 브리핑까지 올라옵니다.',
+    US: '김부장의 미장 3타임 브리핑은 2026-12-02 김대리 전담 이관으로 중지됐어요.<br>기존 브리핑 기록은 이 탭에 남아 있습니다.',
     KR: '아직 김과장의 국장 브리핑이 없어요.<br>평일 장전·장중에 올라옵니다.',
   };
 
@@ -1248,8 +1250,10 @@
     box.innerHTML = list.length
       ? list.map(newsCardHtml).join('')
       : (newsFilter === 'USFLOW'
-        ? '<div class="news-empty">아직 김대리의 미장 이슈 정리가 없어요.<br>30분 수급 정리와 함께 올라옵니다.</div>'
-        : '<div class="news-empty">아직 이 분류의 뉴스가 없어요.<br>다음 브리핑에서 채워집니다.</div>');
+        ? '<div class="news-empty">아직 김대리의 미장 이슈 정리가 없어요.<br>30분 수급 정리와 06:30 마감 브리핑에 함께 올라옵니다.</div>'
+        : newsFilter === 'US'
+          ? '<div class="news-empty">김부장의 미장 뉴스는 2026-12-02 김대리 전담 이관으로 중지됐어요.<br>기존 기록은 이 탭에 남아 있습니다.</div>'
+          : '<div class="news-empty">아직 이 분류의 뉴스가 없어요.<br>다음 브리핑에서 채워집니다.</div>');
     const cnt = $('#newsCount');
     if (cnt) cnt.textContent = String(list.length);
   }

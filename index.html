@@ -15,7 +15,7 @@
 <link rel="manifest" href="manifest.json" />
 <link rel="icon" href="icon.svg" type="image/svg+xml" />
 <link rel="apple-touch-icon" href="icon.svg" />
-<link rel="stylesheet" href="style.css?v=30" />
+<link rel="stylesheet" href="style.css?v=31" />
 </head>
 <body data-view="office">
 
@@ -208,12 +208,12 @@
     <!-- 국장·미장 브리핑 -->
     <div class="tab-panel" data-panel="stocks">
       <div class="stock-head">
-        <p class="muted">국장 수급·단타는 김과장, 미장 3타임 브리핑은 김부장, 예비상승 후보(직전 1~3일 호재)와 미장 30분 수급 정리는 김대리가 정리합니다. 시세·수급은 바로가기에서 실시간으로 확인하세요.</p>
+        <p class="muted">국장 수급·단타는 김과장, 미장은 2026-12-02부터 김대리가 전담합니다(22:30~03:30 30분 수급 + 06:30 마감 브리핑). 김부장의 기존 미장 3타임 브리핑은 <b>(기존)</b>으로 남아 있고, 예비상승 후보(직전 1~3일 호재)도 김대리가 정리합니다. 시세·수급은 바로가기에서 실시간으로 확인하세요.</p>
         <div class="stock-filter" id="stockFilter" role="group" aria-label="시장 필터">
           <button type="button" class="fchip is-active" data-sfilter="all">전체</button>
           <button type="button" class="fchip" data-sfilter="KR">🇰🇷 국장 수급 <span>김과장</span></button>
-          <button type="button" class="fchip" data-sfilter="US">🇺🇸 미장 <span>김부장</span></button>
-          <button type="button" class="fchip" data-sfilter="USFLOW">🇺🇸 미장수급 <span>김대리</span></button>
+          <button type="button" class="fchip" data-sfilter="US">🇺🇸 미장 <span>김부장 (기존)</span></button>
+          <button type="button" class="fchip" data-sfilter="USFLOW">🇺🇸 미장 <span>김대리 (전담)</span></button>
           <button type="button" class="fchip" data-sfilter="PICK">📈 예비상승 <span>김대리</span></button>
         </div>
       </div>
@@ -223,12 +223,12 @@
     <!-- 뉴스 상세 브리핑 -->
     <div class="tab-panel" data-panel="news">
       <div class="news-head">
-        <p class="muted">국장은 김과장, 미장·매크로는 김부장이 핵심 뉴스의 배경과 영향을 자세히 정리합니다. 수급·바로가기는 📈 국장·미장 탭에 있어요.</p>
+        <p class="muted">국장은 김과장, 미장은 2026-12-02부터 김대리가 전담해 핵심 뉴스의 배경과 영향을 자세히 정리합니다. 김부장의 기존 미장 기록은 <b>(기존)</b>으로 구분됩니다. 수급·바로가기는 📈 국장·미장 탭에 있어요.</p>
         <div class="news-filter" id="newsFilter" role="group" aria-label="뉴스 필터">
           <button type="button" class="fchip is-active" data-nfilter="all">전체</button>
           <button type="button" class="fchip" data-nfilter="KR">🇰🇷 국장 <span>김과장</span></button>
-          <button type="button" class="fchip" data-nfilter="US">🇺🇸 미장 <span>김부장</span></button>
-          <button type="button" class="fchip" data-nfilter="USFLOW">🇺🇸 미장수급 <span>김대리</span></button>
+          <button type="button" class="fchip" data-nfilter="US">🇺🇸 미장 <span>김부장 (기존)</span></button>
+          <button type="button" class="fchip" data-nfilter="USFLOW">🇺🇸 미장 <span>김대리 (전담)</span></button>
           <button type="button" class="fchip" data-nfilter="MACRO">🌐 매크로</button>
         </div>
       </div>
@@ -315,6 +315,6 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="app.js?v=30"></script>
+<script src="app.js?v=31"></script>
 </body>
 </html>
