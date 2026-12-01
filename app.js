@@ -1209,7 +1209,7 @@
     const whoLabel = author || (isDae ? '김대리' : isKwa ? '김과장' : '김부장');
     const meta = n.market === 'USFLOW' || (isDae && n.market === 'US')
       ? NEWS_MARKET.USFLOW
-      : (NEWS_MARKET[n.market] || NEWS_MARKET.KR);
+      : (NEWS_MARKET[n.market] || (isDae ? NEWS_MARKET.PICK : NEWS_MARKET.KR));
     const tickers = (Array.isArray(n.tickers) ? n.tickers : []).filter(Boolean);
     const sources = (Array.isArray(n.sources) ? n.sources : []).filter((s) => s && s.url);
     const linkList = sources.length ? sources : (n.url ? [{ label: '원문 기사', url: n.url }] : []);
