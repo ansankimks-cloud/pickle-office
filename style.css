@@ -445,7 +445,33 @@ html[data-theme="dark"] .routine[data-state="stopped"] .rt-state{ color:#D6B99A;
 
 /* ---------- side pane / tabs ---------- */
 .side-pane{ display:flex; flex-direction:column; overflow:hidden; position:sticky; top:82px; height:calc(100dvh - 104px); min-height:420px; }
-.tabs{ display:flex; flex-wrap:wrap; gap:5px; padding:10px 10px 8px; }
+.tabs{ display:flex; flex-wrap:wrap; align-items:center; gap:5px; padding:10px 10px 8px; }
+.tab-expand-btn{
+  margin-left:auto; flex:none; display:inline-flex; align-items:center; gap:4px;
+  padding:7px 11px; border-radius:12px; cursor:pointer;
+  border:1px solid var(--line); background:var(--panel-2);
+  color:var(--text-2); font-size:11.5px; font-weight:800; white-space:nowrap;
+  transition:color .2s, background .2s, border-color .2s;
+}
+.tab-expand-btn:hover{ color:var(--text); border-color:var(--line-2); }
+body.is-side-expanded .tab-expand-btn{
+  color:#1F8F76; background:rgba(63,195,165,.14); border-color:rgba(63,195,165,.34);
+}
+html[data-theme="dark"] body.is-side-expanded .tab-expand-btn{
+  color:#8FE8D3; background:rgba(63,195,165,.18); border-color:rgba(63,195,165,.36);
+}
+@media (min-width: 901px){
+  body.is-side-expanded .layout{ grid-template-columns:minmax(0,1fr); }
+  body.is-side-expanded .col-main{ display:none; }
+  body.is-side-expanded .side-pane{ position:static; height:calc(100dvh - 104px); min-height:520px; }
+  body.is-side-expanded .stock-list{
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(420px, 1fr)); align-content:start; gap:12px;
+  }
+  body.is-side-expanded .news-list{
+    display:grid; grid-template-columns:repeat(auto-fit, minmax(440px, 1fr)); align-content:start; gap:12px;
+  }
+  body.is-side-expanded .news-body{ font-size:13px; line-height:1.7; }
+}
 .tab{
   flex:0 1 auto; display:inline-flex; align-items:center; justify-content:center; gap:5px;
   padding:8px 10px; border-radius:12px; cursor:pointer;
@@ -988,6 +1014,7 @@ html[data-theme="dark"] .toast{ background:#F7E6CE; color:#2A1E15; }
   body[data-view="stocks"] .tab-panel:not([data-panel="stocks"]),
   body[data-view="news"] .tab-panel:not([data-panel="news"]){ display:none; }
   .tabs{ display:none; }
+  .tab-expand-btn{ display:none; }
   .clock{ display:none; }
   .brand-text h1{ font-size:15.5px; }
   .brand-text p{ font-size:10.5px; }

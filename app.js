@@ -1714,6 +1714,25 @@
       const t = e.target.closest('.tab');
       if (t) setTab(t.dataset.tab);
     });
+    const expandBtn = $('#expandSideBtn');
+    const applyExpand = (on) => {
+      document.body.classList.toggle('is-side-expanded', on);
+      if (expandBtn) {
+        expandBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        expandBtn.textContent = on ? '⤡ 원래대로' : '⤢ 크게 보기';
+        expandBtn.title = on ? '오피스 화면 함께 보기' : '우측 패널 크게 보기';
+      }
+    };
+    if (expandBtn) {
+      let saved = false;
+      try { saved = localStorage.getItem('pickle_side_expanded') === '1'; } catch (_) {}
+      applyExpand(saved);
+      expandBtn.addEventListener('click', () => {
+        const next = !document.body.classList.contains('is-side-expanded');
+        applyExpand(next);
+        try { localStorage.setItem('pickle_side_expanded', next ? '1' : '0'); } catch (_) {}
+      });
+    }
     $$('.nav-btn').forEach((b) => b.addEventListener('click', () => setView(b.dataset.view)));
     $('#sheetWrap').addEventListener('click', (e) => {
       if (e.target.closest('[data-close]')) closeSheet();
